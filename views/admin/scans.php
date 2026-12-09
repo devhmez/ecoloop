@@ -35,6 +35,7 @@
                     <td>+<?= (int) $s['points'] ?></td>
                     <td><?= e(date('d/m/Y H:i', strtotime($s['created_at']))) ?></td>
                     <td class="actions">
+                        <a href="index.php?r=admin/scan-form&id=<?= (int) $s['id'] ?>">Modifier</a>
                         <form method="post" action="index.php?r=admin/scan-delete" class="inline" onsubmit="return confirm('Supprimer ce scan et retirer ses points ?')">
                             <input type="hidden" name="csrf" value="<?= e(csrf()) ?>">
                             <input type="hidden" name="id" value="<?= (int) $s['id'] ?>">

@@ -49,7 +49,7 @@ main { max-width: 1040px; margin: 36px auto; padding: 0 16px; }
 label { display: block; margin-bottom: 16px; font-weight: 600; font-size: .92rem; }
 input, select, textarea { display: block; width: 100%; margin-top: 6px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: #fbfcfb; font: inherit; }
 input:focus, select:focus, textarea:focus { outline: none; border-color: var(--green); background: #fff; box-shadow: 0 0 0 4px rgba(18, 133, 90, .12); }
-input.invalid, textarea.invalid { border-color: var(--red); }
+input.invalid, select.invalid, textarea.invalid { border-color: var(--red); }
 input[type=color] { height: 46px; padding: 4px; cursor: pointer; }
 textarea { resize: vertical; }
 .error { display: block; min-height: 1.1em; margin-top: 4px; color: var(--red); font-size: .84rem; font-weight: 500; }
