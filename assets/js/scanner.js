@@ -25,6 +25,10 @@ tf.setBackend('cpu')
     .then((loaded) => {
         model = loaded;
         statusText.textContent = "L'IA est prête. Prends une photo de ton déchet.";
+        // Si une photo a déjà été choisie pendant le chargement, on l'analyse maintenant
+        if (!placeholder.hidden && photo.complete) {
+            classify();
+        }
     })
     .catch(() => {
         statusText.textContent = "Impossible de charger l'IA : vérifie ta connexion Internet.";
@@ -42,12 +46,13 @@ fileInput.addEventListener('change', () => {
 });
 
 // 3. Quand la photo est affichée, l'IA la classe et donne ses 3 meilleures réponses
-photo.addEventListener('load', async () => {
+async function classify() {
     if (!model) {
-        statusText.textContent = "L'IA charge encore, réessaie dans un instant.";
+        statusText.textContent = "L'IA charge encore, la photo sera analysée dans un instant…";
         return;
     }
     const predictions = await model.classify(photo, 3);
+    guesses.innerHTML = '';
     hiddenFields.innerHTML = '';
     predictions.forEach((p) => {
         const percent = Math.round(p.probability * 100);
@@ -62,4 +67,6 @@ photo.addEventListener('load', async () => {
     });
     statusText.textContent = "Voici ce que l'IA voit :";
     sendButton.disabled = false;
-});
+}
+
+photo.addEventListener('load', classify);
