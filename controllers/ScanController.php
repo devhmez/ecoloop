@@ -51,6 +51,36 @@ class ScanController
         view('admin/scans', compact('scans', 'materiaux', 'filtre'));
     }
 
+    // BACK : corriger un scan quand l'IA s'est trompée de matériau
+    public function edit(): void
+    {
+        requireAdmin();
+        $scan = Scan::find((int) ($_GET['id'] ?? 0));
+        if ($scan === null) {
+            redirect('admin/scans');
+        }
+        $errors = [];
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            checkCsrf();
+            $scan['objet'] = trim($_POST['objet'] ?? '');
+            $scan['materiau_id'] = (int) ($_POST['materiau_id'] ?? 0);
+            $materiau = Materiau::find($scan['materiau_id']);
+            if (mb_strlen($scan['objet']) < 2 || mb_strlen($scan['objet']) > 120) {
+                $errors['objet'] = "L'objet doit faire entre 2 et 120 caractères.";
+            }
+            if ($materiau === null) {
+                $errors['materiau_id'] = 'Choisis un matériau.';
+            }
+            if (empty($errors)) {
+                Scan::update($scan, $materiau, $scan['objet']);
+                flash('Scan modifié, les points du citoyen ont été ajustés.');
+                redirect('admin/scans');
+            }
+        }
+        $materiaux = Materiau::all();
+        view('admin/scan_form', compact('scan', 'materiaux', 'errors'));
+    }
+
     // BACK : supprimer un scan (ses points sont retirés au citoyen)
     public function delete(): void
     {

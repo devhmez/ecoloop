@@ -43,6 +43,30 @@ class Scan
         return $st->fetchAll();
     }
 
+    // READ : un seul scan, avec le nom du citoyen (pour le formulaire de modification)
+    public static function find(int $id): ?array
+    {
+        $st = db()->prepare('SELECT s.*, u.name AS citoyen
+                             FROM scan s JOIN users u ON u.id = s.user_id
+                             WHERE s.id = ?');
+        $st->execute([$id]);
+        return $st->fetch() ?: null;
+    }
+
+    // UPDATE : corrige le matériau et l'objet d'un scan, et ajuste les points du citoyen
+    // Exemple : un scan "Plastique" (5 pts) corrigé en "Verre" (4 pts) retire 1 point au citoyen
+    public static function update(array $scan, array $materiau, string $objet): void
+    {
+        $difference = (int) $materiau['points'] - (int) $scan['points'];
+        $pdo = db();
+        $pdo->beginTransaction();
+        $st = $pdo->prepare('UPDATE scan SET materiau_id = ?, objet = ?, points = ? WHERE id = ?');
+        $st->execute([$materiau['id'], $objet, $materiau['points'], $scan['id']]);
+        $st = $pdo->prepare('UPDATE users SET points = GREATEST(points + ?, 0) WHERE id = ?');
+        $st->execute([$difference, $scan['user_id']]);
+        $pdo->commit();
+    }
+
     // DELETE : supprime le scan et retire ses points au citoyen
     public static function delete(int $id): void
     {

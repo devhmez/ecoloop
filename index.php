@@ -27,6 +27,7 @@ $routes = [
     'scanner'               => [$scans, 'scanner'],
     'scanner/historique'    => [$scans, 'history'],
     'admin/scans'           => [$scans, 'index'],
+    'admin/scan-form'       => [$scans, 'edit'],
     'admin/scan-delete'     => [$scans, 'delete'],
     'admin/materiaux'       => [$materiaux, 'index'],
     'admin/materiau-form'   => [$materiaux, 'form'],
