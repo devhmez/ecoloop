@@ -1,4 +1,5 @@
 <?php /* Back Office layout (top). Variables: $title, $flash. Swap in your team's template here. */ ?>
+<?php $u = currentUser(); ?>
 <!doctype html>
 <html lang="en">
 <head>
@@ -18,8 +19,7 @@
       <div class="a-top-in gut">
         <button class="icon-btn menu-only" id="menuBtn" type="button" aria-label="Open menu" aria-controls="sideNav"><?= icon('menu') ?></button>
         <div class="crumb"><span>Back office</span><?= icon('chevron', 14) ?><b><?= e($title) ?></b></div>
-        <div class="top-act"><span class="badge b-warn"><i></i>Demo data</span>
-          <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle light and dark theme"><?= icon('moon') ?></button><span class="av">AD</span></div>
+        <div class="top-act"><button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle light and dark theme"><?= icon('moon') ?></button><span class="av" title="<?= e($u['name'] ?? '') ?>"><?= e(strtoupper(mb_substr($u['name'] ?? '?', 0, 2))) ?></span></div>
       </div>
     </header>
     <main class="a-content gut">

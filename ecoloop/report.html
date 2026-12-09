@@ -42,7 +42,6 @@
         <button class="icon-btn menu-only" id="menuBtn" type="button" aria-label="Open menu" aria-controls="sideNav"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button>
         <div class="top-act">
           <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle light and dark theme"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
-          <span class="av" title="Amira">AM</span>
         </div>
       </div>
     </header>
@@ -51,6 +50,7 @@
 <div class="ph"><div><h1>Report Waste</h1><p class="muted">Spotted an overflowing bin or dumped items? Tell the city team.</p></div></div>
 
 <form class="grid two gap-top" method="post" action="index.php?r=report" novalidate>
+  <input type="hidden" name="csrf" id="csrf" value="">
   <div class="card pad stack">
     <div class="field">
       <span class="label" style="margin:0">Waste category</span>
@@ -77,14 +77,14 @@
     </div>
     <div class="field">
       <label for="desc">Description</label>
-      <textarea id="desc" name="desc" rows="3" placeholder="What did you see, and how urgent is it?"></textarea>
+      <textarea id="desc" name="desc" rows="3" data-rules="required|min:10" placeholder="What did you see, and how urgent is it?"></textarea>
           </div>
   </div>
 
   <div class="card pad stack">
     <div class="field">
       <label for="loc">Location</label>
-      <input id="loc" name="loc" value="" placeholder="Street, landmark or district">
+      <input id="loc" name="loc" data-rules="required|min:3" value="" placeholder="Street, landmark or district">
           </div>
     <div class="field">
       <span class="label" style="margin:0">Collection preference</span>
@@ -116,7 +116,10 @@
   </div>
 </div>
 <script src="assets/js/main.js"></script>
+<script src="assets/js/validation.js"></script>
+<script>fetch("index.php?r=api.csrf").then(r=>r.json()).then(j=>{document.getElementById("csrf").value=j.csrf;});</script>
 <script>
+const _fetch=window.fetch;window.fetch=(...a)=>_fetch(...a).then(r=>{if(r.status===401)location.href='index.php?r=login';return r;});
 const CATS={plastic:['Plastic','#3B82F6'],paper:['Paper','#E59A12'],glass:['Glass','#12A89A'],metal:['Metal','#8393A7'],organic:['Organic','#6DB33F'],electronics:['Electronics','#8B5CF6']};
 const KIND={'Pending':'warn','In review':'info','Assigned':'info','Resolved':'ok'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

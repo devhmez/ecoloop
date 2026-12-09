@@ -1,10 +1,12 @@
 <?php
+$u = currentUser();
 /* Front Office layout (top). Variables: $title, $active. Swap in your team's template here. */
 $active = $active ?? 'report';
 $nav = [
     ['overview',  '#',                 'Overview',            'grid'],
     ['scanner',   '#',                 'AI Waste Scanner',    'scan'],
     ['report',    url('report'),       'Report Waste',        'flag'],
+    ['categories', url('categories'), 'Waste Categories', 'recycle'],
     ['collections','#',                'My Collections',      'truck'],
     ['centers',   '#',                 'Recycling Centers',   'pin'],
     ['rewards',   '#',                 'EcoPoints & Rewards', 'gift'],
@@ -32,7 +34,7 @@ $nav = [
         <button class="icon-btn menu-only" id="menuBtn" type="button" aria-label="Open menu" aria-controls="sideNav"><?= icon('menu') ?></button>
         <div class="top-act">
           <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle light and dark theme"><?= icon('moon') ?></button>
-          <span class="av" title="Amira">AM</span>
+          <span class="av" title="<?= e($u['name'] ?? '') ?>"><?= e(strtoupper(mb_substr($u['name'] ?? '?', 0, 2))) ?></span>
         </div>
       </div>
     </header>

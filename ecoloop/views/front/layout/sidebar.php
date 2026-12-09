@@ -15,7 +15,13 @@
     <a class="link" href="#">Rewards <?= icon('arrowRight', 16) ?></a>
   </div>
   <div class="side-foot">
-    <a class="nav-i sm" href="#"><?= icon('home', 18) ?> Back to website</a>
-    <a class="nav-i sm" href="<?= url('admin.reports') ?>"><?= icon('building', 18) ?> Admin back office</a>
+    <a class="nav-i sm" href="<?= url('profile') ?>"><?= icon('user', 18) ?> My profile</a>
+    <?php if (($u['role'] ?? '') === 'admin'): ?>
+      <a class="nav-i sm" href="<?= url('admin.reports') ?>"><?= icon('building', 18) ?> Admin back office</a>
+    <?php endif; ?>
+    <form method="post" action="index.php?r=logout">
+      <input type="hidden" name="csrf" value="<?= e(csrf()) ?>">
+      <button class="nav-i sm" type="submit"><?= icon('logout', 18) ?> Log out (<?= e($u['name'] ?? '') ?>)</button>
+    </form>
   </div>
 </aside>

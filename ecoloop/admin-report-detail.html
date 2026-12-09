@@ -41,7 +41,7 @@
         <button class="icon-btn menu-only" id="menuBtn" type="button" aria-label="Open menu" aria-controls="sideNav"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button>
         <div class="crumb"><span>Back office</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><b>Report</b></div>
         <div class="top-act">
-          <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle light and dark theme"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><span class="av">AD</span></div>
+          <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle light and dark theme"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>
       </div>
     </header>
     <main class="a-content gut">
@@ -54,26 +54,37 @@
 </div>
 <script src="assets/js/main.js"></script>
 <script>
+const _fetch=window.fetch;window.fetch=(...a)=>_fetch(...a).then(r=>{if(r.status===401)location.href='index.php?r=login';return r;});
 const CATS={plastic:['Plastic','#3B82F6'],paper:['Paper','#E59A12'],glass:['Glass','#12A89A'],metal:['Metal','#8393A7'],organic:['Organic','#6DB33F'],electronics:['Electronics','#8B5CF6']};
 const KIND={'Pending':'warn','In review':'info','Assigned':'info','Resolved':'ok'};
+const STAT=['Pending','In review','Assigned','Resolved'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cat=(k,sm)=>{const c=CATS[k]||[k,'#8393A7'];return `<span class="cat${sm?' cat-sm':''}" style="--c:${c[1]}">${esc(c[0])}</span>`;};
 const badge=s=>`<span class="badge b-${KIND[s]||'mute'}"><i></i>${esc(s)}</span>`;
-const STAT=['Pending','In review','Assigned','Resolved'];
 const id=new URLSearchParams(location.search).get('id');
 const box=document.getElementById('detail');
+function post(route,data){return fetch('index.php?r=api.csrf').then(r=>r.json()).then(j=>fetch('index.php?r='+route,{method:'POST',body:new URLSearchParams({...data,csrf:j.csrf})}));}
 function load(){
   if(!id){box.textContent='Open a report from the list.';return;}
-  fetch('index.php?r=api.reports&id='+encodeURIComponent(id)).then(r=>r.json()).then(r=>{
-    if(!r){box.textContent='Report not found.';return;}
+  Promise.all([
+    fetch('index.php?r=api.reports&id='+encodeURIComponent(id)).then(r=>r.json()),
+    fetch('index.php?r=api.drivers').then(r=>r.json())
+  ]).then(([r,drv])=>{
+    if(!r||r.error){box.textContent='Report not found.';return;}
+    const drivers=Array.isArray(drv)?drv:[];
     document.querySelector('.a-head h1').textContent='Report '+r.id;
     const cr=document.querySelector('.crumb b'); if(cr) cr.textContent='Report '+r.id;
     box.innerHTML=`<div class="row between">${cat(r.cat)}${badge(r.status)}</div>
-      <ul class="kv"><li><span>Location</span><b>${esc(r.loc)}</b></li><li><span>Reported by</span><b>${esc(r.by)}</b></li><li><span>Date</span><b>${esc(r.date)}</b></li><li><span>Preference</span><b>${esc(r.pref)}</b></li></ul>
+      <ul class="kv"><li><span>Location</span><b>${esc(r.loc)}</b></li><li><span>Reported by</span><b>${esc(r.by)}</b></li><li><span>Date</span><b>${esc(r.date)}</b></li><li><span>Preference</span><b>${esc(r.pref)}</b></li><li><span>Driver</span><b>${r.driver?esc(r.driver):'Not assigned'}</b></li></ul>
       <div><p class="label">Description</p><p>${esc(r.desc)}</p></div>
-      <div><p class="label">Change status</p><div class="stat-btns">${STAT.map(s=>`<button type="button" class="btn btn-sm ${r.status===s?'btn-primary':'btn-ghost'}" data-s="${s}">${s}</button>`).join('')}</div></div>`;
+      <div><p class="label">Change status</p><div class="stat-btns">${STAT.map(s=>`<button type="button" class="btn btn-sm ${r.status===s?'btn-primary':'btn-ghost'}" data-s="${s}">${s}</button>`).join('')}</div></div>
+      <div><p class="label">Assign a driver</p><div class="stat-btns"><select id="drv" class="sel-s" aria-label="Driver"><option value="">${drivers.length?'Choose a driver':'No drivers registered yet'}</option>${drivers.map(d=>`<option value="${d.id}"${String(d.id)===String(r.driver_id)?' selected':''}>${esc(d.name)}</option>`).join('')}</select><button type="button" class="btn btn-sm btn-primary" id="assign">Assign</button></div></div>`;
     box.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>
-      fetch('index.php?r=admin.status',{method:'POST',body:new URLSearchParams({id:r.id,status:b.dataset.s})}).then(load));
+      post('admin.status',{id:r.id,status:b.dataset.s}).then(load));
+    document.getElementById('assign').onclick=()=>{
+      const v=document.getElementById('drv').value; if(!v) return;
+      post('admin.assign',{id:r.id,driver_id:v}).then(load);
+    };
   }).catch(()=>{box.textContent='Could not load the report.';});
 }
 load();

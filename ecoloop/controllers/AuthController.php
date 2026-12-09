@@ -1,70 +1,93 @@
 <?php
-// Controller: register, login, logout
+// Contrôleur Auth : inscription, connexion, déconnexion, mot de passe oublié
+require_once __DIR__ . '/../models/User.php';
+
 class AuthController
 {
-    private function csrf(): string
+    public function register(): void
     {
-        return $_SESSION['csrf'] ??= bin2hex(random_bytes(16));
+        $errors = [];
+        $name = '';
+        $email = '';
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            checkCsrf();
+            $name = trim($_POST['name'] ?? '');
+            $email = trim($_POST['email'] ?? '');
+            $errors = User::validate($name, $email)
+                    + User::validatePassword($_POST['password'] ?? '', $_POST['confirm'] ?? '');
+            if (empty($errors)) {
+                User::create($name, $email, $_POST['password']);
+                flash('Compte créé ! Tu peux te connecter.');
+                redirect('login');
+            }
+        }
+        view('auth/register', compact('errors', 'name', 'email'));
     }
-
-    private function checkCsrf(): void
-    {
-        if (!hash_equals($this->csrf(), $_POST['csrf'] ?? '')) { http_response_code(400); exit('Invalid form token.'); }
-    }
-
-    private function page(string $mode, array $values = [], array $errors = []): void
-    {
-        view('front/auth/auth', [
-            'title'  => $mode === 'login' ? 'Log in' : 'Create account',
-            'mode'   => $mode,
-            'values' => $values + ['name' => '', 'email' => ''],
-            'errors' => $errors,
-            'csrf'   => $this->csrf(),
-            'flash'  => flash(),
-        ]);
-    }
-
-    public function showLogin(): void    { if (User::current()) redirect('report'); $this->page('login'); }
-    public function showRegister(): void { if (User::current()) redirect('report'); $this->page('register'); }
 
     public function login(): void
     {
-        $this->checkCsrf();
-        $email = strtolower(trim((string)($_POST['email'] ?? '')));
-        $user  = User::attempt($email, (string)($_POST['password'] ?? ''));
-        if (!$user) {
-            http_response_code(422);
-            $this->page('login', ['email' => $email], ['form' => 'Wrong email or password.']);
-            return;
+        $errors = [];
+        $email = '';
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            checkCsrf();
+            $email = trim($_POST['email'] ?? '');
+            $user = User::findByEmail($email);
+            if ($user !== null && password_verify($_POST['password'] ?? '', $user['password'])) {
+                session_regenerate_id(true);
+                $_SESSION['user'] = ['id' => (int) $user['id'], 'name' => $user['name'], 'role' => $user['role']];
+                redirect(['admin' => 'admin/users', 'chauffeur' => 'driver'][$user['role']] ?? 'profile');
+            }
+            $errors['login'] = 'Email ou mot de passe incorrect.';
         }
-        User::login((int)$user['id']);
-        redirect($user['role'] === 'admin' ? 'admin.reports' : 'report');
-    }
-
-    public function register(): void
-    {
-        $this->checkCsrf();
-        $v = [
-            'name'     => trim((string)($_POST['name'] ?? '')),
-            'email'    => strtolower(trim((string)($_POST['email'] ?? ''))),
-            'password' => (string)($_POST['password'] ?? ''),
-            'confirm'  => (string)($_POST['confirm'] ?? ''),
-        ];
-        $errors = User::validateRegister($v);
-        if ($errors) {
-            http_response_code(422);
-            $this->page('register', ['name' => $v['name'], 'email' => $v['email']], $errors);
-            return;
-        }
-        $id = User::create($v['name'], $v['email'], $v['password']);
-        User::login($id);
-        redirect('report');
+        view('auth/login', compact('errors', 'email'));
     }
 
     public function logout(): void
     {
-        User::logout();
-        header('Location: ' . url('login'));
-        exit;
+        checkCsrf();
+        $_SESSION = [];
+        session_destroy();
+        session_start();
+        flash('Tu es déconnecté.');
+        redirect('login');
+    }
+
+    public function forgot(): void
+    {
+        $errors = [];
+        $link = null;
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            checkCsrf();
+            $user = User::findByEmail(trim($_POST['email'] ?? ''));
+            if ($user === null) {
+                $errors['email'] = 'Aucun compte avec cet email.';
+            } else {
+                $token = bin2hex(random_bytes(32));
+                User::setResetToken((int) $user['id'], $token);
+                $link = 'index.php?r=reset&token=' . $token;
+            }
+        }
+        view('auth/forgot', compact('errors', 'link'));
+    }
+
+    public function reset(): void
+    {
+        $token = $_GET['token'] ?? '';
+        $user = User::findByResetToken($token);
+        if ($user === null) {
+            flash('Lien invalide ou expiré.');
+            redirect('forgot');
+        }
+        $errors = [];
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            checkCsrf();
+            $errors = User::validatePassword($_POST['password'] ?? '', $_POST['confirm'] ?? '');
+            if (empty($errors)) {
+                User::updatePassword((int) $user['id'], $_POST['password']);
+                flash('Mot de passe changé ! Connecte-toi.');
+                redirect('login');
+            }
+        }
+        view('auth/reset', compact('errors', 'token'));
     }
 }

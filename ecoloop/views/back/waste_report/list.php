@@ -21,19 +21,20 @@ require __DIR__ . '/../layout/header.php';
   </div>
   <div class="tbl-wrap">
     <table class="tbl dense">
-      <thead><tr><th>ID</th><th>Category</th><th>Location</th><th>Reported by</th><th>Status</th><th></th></tr></thead>
+      <thead><tr><th>ID</th><th>Category</th><th>Location</th><th>Reported by</th><th>Driver</th><th>Status</th><th></th></tr></thead>
       <tbody>
       <?php foreach ($list as $r): ?>
         <tr>
           <td><b><?= e($r['id']) ?></b><div class="muted xs"><?= e($r['date']) ?></div></td>
-          <td><?= cat_badge($r['cat'], true) ?></td>
+          <td><?= cat_badge($r, true) ?></td>
           <td><?= e($r['loc']) ?></td>
           <td><?= e($r['by']) ?></td>
+          <td><?= $r['driver'] ? e($r['driver']) : '<span class="muted">-</span>' ?></td>
           <td><?= status_badge($r['status']) ?></td>
           <td><a class="btn btn-sm btn-ghost" href="<?= url('admin.report', ['id' => $r['id']]) ?>">Details</a></td>
         </tr>
       <?php endforeach; ?>
-      <?php if (!$list): ?><tr><td colspan="6" class="muted center pad-s">No reports match this filter.</td></tr><?php endif; ?>
+      <?php if (!$list): ?><tr><td colspan="7" class="muted center pad-s">No reports match this filter.</td></tr><?php endif; ?>
       </tbody>
     </table>
   </div>

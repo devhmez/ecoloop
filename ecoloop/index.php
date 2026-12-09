@@ -1,30 +1,56 @@
 <?php
-// Front controller: every request goes through here (index.php?r=<route>)
+// Contrôleur frontal : toutes les pages passent par ici (index.php?r=nom-de-la-page)
 session_start();
-require __DIR__ . '/helpers/functions.php';
-require __DIR__ . '/models/User.php';
-require __DIR__ . '/models/WasteReport.php';
-require __DIR__ . '/controllers/AuthController.php';
-require __DIR__ . '/controllers/WasteReportController.php';
+require_once __DIR__ . '/helpers/functions.php';
+require_once __DIR__ . '/controllers/AuthController.php';
+require_once __DIR__ . '/controllers/UserController.php';
+require_once __DIR__ . '/controllers/WasteReportController.php';
+require_once __DIR__ . '/controllers/DriverController.php';
+require_once __DIR__ . '/controllers/CategoryController.php';
 
-$method = $_SERVER['REQUEST_METHOD'];
-$route  = $_GET['r'] ?? 'report';
-$c = new WasteReportController();
-$a = new AuthController();
+$auth    = new AuthController();
+$users   = new UserController();
+$reports = new WasteReportController();
+$driver  = new DriverController();
+$cats    = new CategoryController();
 
 $routes = [
-    'GET login'           => fn() => $a->showLogin(),
-    'POST login'          => fn() => $a->login(),
-    'GET register'        => fn() => $a->showRegister(),
-    'POST register'       => fn() => $a->register(),
-    'GET logout'          => fn() => $a->logout(),
+    // Utilisateurs (partie de l'équipe)
+    'register'     => [$auth, 'register'],
+    'login'        => [$auth, 'login'],
+    'logout'       => [$auth, 'logout'],
+    'forgot'       => [$auth, 'forgot'],
+    'reset'        => [$auth, 'reset'],
+    'profile'      => [$users, 'profile'],
+    'password'     => [$users, 'password'],
+    'admin/users'  => [$users, 'index'],
+    'admin/form'   => [$users, 'form'],
+    'admin/delete' => [$users, 'delete'],
 
-    'GET report'          => fn() => $c->index(),
-    'POST report'         => fn() => $c->store(),
-    'GET admin.reports'   => fn() => $c->adminList(),
-    'GET admin.report'    => fn() => $c->adminShow(),
-    'POST admin.status'   => fn() => $c->adminStatus(),
-    'GET api.reports'     => fn() => $c->apiReports(),
+    // Signalements (ma partie)
+    'report'        => [$reports, 'report'],
+    'admin.reports' => [$reports, 'adminList'],
+    'admin.report'  => [$reports, 'adminShow'],
+    'admin.status'  => [$reports, 'adminStatus'],
+    'admin.assign'  => [$reports, 'adminAssign'],
+    'report.edit'   => [$reports, 'edit'],
+    'report.delete' => [$reports, 'delete'],
+    'admin.report.delete' => [$reports, 'adminDelete'],
+    'categories'    => [$cats, 'index'],
+    'admin.categories'         => [$cats, 'adminList'],
+    'admin.category.form'      => [$cats, 'adminForm'],
+    'admin.category.delete'    => [$cats, 'adminDelete'],
+    'driver'        => [$driver, 'index'],
+    'driver.done'   => [$driver, 'done'],
+    'api.reports'   => [$reports, 'apiReports'],
+    'api.drivers'   => [$reports, 'apiDrivers'],
+    'api.categories' => [$reports, 'apiCategories'],
+    'api.csrf'      => [$reports, 'apiCsrf'],
 ];
 
-($routes["$method $route"] ?? function () { http_response_code(404); echo 'Page not found.'; })();
+$route = $_GET['r'] ?? (currentUser() ? 'profile' : 'login');
+if (!isset($routes[$route])) {
+    http_response_code(404);
+    exit('Page introuvable.');
+}
+$routes[$route]();

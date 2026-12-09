@@ -41,7 +41,7 @@
         <button class="icon-btn menu-only" id="menuBtn" type="button" aria-label="Open menu" aria-controls="sideNav"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button>
         <div class="crumb"><span>Back office</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><b>Waste Reports</b></div>
         <div class="top-act">
-          <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle light and dark theme"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><span class="av">AD</span></div>
+          <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle light and dark theme"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>
       </div>
     </header>
     <main class="a-content gut">
@@ -59,7 +59,7 @@
   </div>
   <div class="tbl-wrap">
     <table class="tbl dense">
-      <thead><tr><th>ID</th><th>Category</th><th>Location</th><th>Reported by</th><th>Status</th><th></th></tr></thead>
+      <thead><tr><th>ID</th><th>Category</th><th>Location</th><th>Reported by</th><th>Driver</th><th>Status</th><th></th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
   </div>
@@ -69,6 +69,7 @@
 </div>
 <script src="assets/js/main.js"></script>
 <script>
+const _fetch=window.fetch;window.fetch=(...a)=>_fetch(...a).then(r=>{if(r.status===401)location.href='index.php?r=login';return r;});
 const CATS={plastic:['Plastic','#3B82F6'],paper:['Paper','#E59A12'],glass:['Glass','#12A89A'],metal:['Metal','#8393A7'],organic:['Organic','#6DB33F'],electronics:['Electronics','#8B5CF6']};
 const KIND={'Pending':'warn','In review':'info','Assigned':'info','Resolved':'ok'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -87,11 +88,11 @@ function draw(){
   document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>{status=b.dataset.s;draw();});
   const list=all.filter(r=>(status==='All'||r.status===status)&&(r.id+r.loc+r.by+r.cat).toLowerCase().includes(q));
   document.getElementById('rows').innerHTML=list.length?list.map(r=>
-    `<tr><td><b>${esc(r.id)}</b><div class="muted xs">${esc(r.date)}</div></td><td>${cat(r.cat,true)}</td><td>${esc(r.loc)}</td><td>${esc(r.by)}</td><td>${badge(r.status)}</td><td><a class="btn btn-sm btn-ghost" href="admin-report-detail.html?id=${encodeURIComponent(r.id)}">Details</a></td></tr>`
-  ).join(''):'<tr><td colspan="6" class="muted center pad-s">No reports yet.</td></tr>';
+    `<tr><td><b>${esc(r.id)}</b><div class="muted xs">${esc(r.date)}</div></td><td>${cat(r.cat,true)}</td><td>${esc(r.loc)}</td><td>${esc(r.by)}</td><td>${r.driver?esc(r.driver):'-'}</td><td>${badge(r.status)}</td><td><a class="btn btn-sm btn-ghost" href="admin-report-detail.html?id=${encodeURIComponent(r.id)}">Details</a></td></tr>`
+  ).join(''):'<tr><td colspan="7" class="muted center pad-s">No reports yet.</td></tr>';
 }
 fetch('index.php?r=api.reports').then(r=>r.json()).then(l=>{all=l;draw();})
-  .catch(()=>{document.getElementById('rows').innerHTML='<tr><td colspan="6" class="muted center pad-s">Could not load reports.</td></tr>';});
+  .catch(()=>{document.getElementById('rows').innerHTML='<tr><td colspan="7" class="muted center pad-s">Could not load reports.</td></tr>';});
 </script>
 </body>
 </html>

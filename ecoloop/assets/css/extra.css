@@ -69,3 +69,8 @@ td form.inline { display: inline-flex; gap: 6px; align-items: center; }
 a.nav-i, a.a-i, a.logo, a.link, a.fchip, a.btn { text-decoration: none; }
 a.link:hover { text-decoration: underline; }
 .side-nav a.nav-i.on { color: #fff; }
+
+/* Messages du contrôle de saisie JavaScript (validation.js) */
+.error { color: var(--bad); font-size: 13px; display: block; }
+.error:empty { display: none; }
+input.invalid, textarea.invalid { border-color: var(--bad); }
