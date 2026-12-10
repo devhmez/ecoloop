@@ -103,6 +103,9 @@ td { padding: 12px; border-top: 1px solid var(--line); }
 .preview { display: grid; place-items: center; height: 300px; margin-bottom: 16px; border: 2px dashed var(--line); border-radius: 16px; background: var(--bg); overflow: hidden; }
 .preview img { max-width: 100%; max-height: 100%; }
 .preview img:not([src]) { display: none; }
+.preview video { max-width: 100%; max-height: 100%; }
+.scan-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.scan-buttons .btn { width: 100%; }
 label.btn { margin: 0; text-align: center; }
 .guesses { padding: 0; margin: 0 0 16px; list-style: none; }
 .guesses li { display: grid; grid-template-columns: 1fr 90px 44px; gap: 10px; align-items: center; margin-bottom: 8px; font-size: .9rem; }

@@ -9,13 +9,18 @@
     <section class="card">
         <div class="preview" id="preview">
             <img id="photo" alt="">
+            <video id="video" autoplay playsinline muted hidden></video>
             <p id="placeholder">📷 Aucune photo pour l'instant</p>
         </div>
 
-        <label class="btn btn-full">
-            Prendre ou choisir une photo
-            <input type="file" id="file" accept="image/*" capture="environment" hidden>
-        </label>
+        <div class="scan-buttons">
+            <button type="button" class="btn" id="camera">📸 Caméra</button>
+            <label class="btn btn-light">
+                🖼️ Importer une photo
+                <input type="file" id="file" accept="image/*" hidden>
+            </label>
+        </div>
+        <canvas id="canvas" hidden></canvas>
 
         <p class="muted" id="status">Chargement de l'IA…</p>
         <ul class="guesses" id="guesses"></ul>
@@ -59,4 +64,4 @@
 <!-- L'IA : TensorFlow.js + le modèle MobileNet (reconnaissance d'images), exécutés dans le navigateur -->
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js"></script>
-<script src="assets/js/scanner.js"></script>
+<script src="assets/js/scanner.js?v=<?= filemtime(__DIR__ . '/../../assets/js/scanner.js') ?>"></script>

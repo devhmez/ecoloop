@@ -26,7 +26,7 @@ tf.setBackend('cpu')
         model = loaded;
         statusText.textContent = "L'IA est prête. Prends une photo de ton déchet.";
         // Si une photo a déjà été choisie pendant le chargement, on l'analyse maintenant
-        if (!placeholder.hidden && photo.complete) {
+        if (photo.getAttribute('src') && photo.complete) {
             classify();
         }
     })
@@ -38,11 +38,55 @@ tf.setBackend('cpu')
 fileInput.addEventListener('change', () => {
     const file = fileInput.files[0];
     if (!file) return;
+    stopCamera();
     photo.src = URL.createObjectURL(file);
     placeholder.hidden = true;
     sendButton.disabled = true;
     guesses.innerHTML = '';
     statusText.textContent = 'Analyse en cours…';
+});
+
+// 2 bis. Scan en direct avec la caméra (webcam du PC ou caméra du téléphone)
+const video = document.getElementById('video');
+const canvas = document.getElementById('canvas');
+const cameraButton = document.getElementById('camera');
+let stream = null;
+
+function stopCamera() {
+    if (stream) {
+        stream.getTracks().forEach((track) => track.stop());
+        stream = null;
+    }
+    video.hidden = true;
+    cameraButton.textContent = '📸 Caméra';
+}
+
+cameraButton.addEventListener('click', async () => {
+    // 1er clic : on ouvre la caméra
+    if (!stream) {
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        } catch (err) {
+            statusText.textContent = "Impossible d'ouvrir la caméra : autorise l'accès ou importe une photo.";
+            return;
+        }
+        video.srcObject = stream;
+        video.hidden = false;
+        photo.removeAttribute('src');
+        placeholder.hidden = true;
+        guesses.innerHTML = '';
+        sendButton.disabled = true;
+        cameraButton.textContent = '📷 Capturer';
+        statusText.textContent = "Place ton déchet devant la caméra puis clique sur Capturer.";
+        return;
+    }
+    // 2e clic : on prend la photo (image de la vidéo copiée dans un canvas)
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0);
+    stopCamera();
+    statusText.textContent = 'Analyse en cours…';
+    photo.src = canvas.toDataURL('image/jpeg'); // déclenche l'analyse par l'IA
 });
 
 // 3. Quand la photo est affichée, l'IA la classe et donne ses 3 meilleures réponses
