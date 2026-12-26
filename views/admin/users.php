@@ -1,7 +1,7 @@
 <div class="top">
     <div>
         <h1>Utilisateurs</h1>
-        <p class="muted">Gère les comptes des citoyens et des administrateurs.</p>
+        <p class="muted">Gère les comptes des citoyens, des chauffeurs et des administrateurs.</p>
     </div>
     <a class="btn" href="index.php?r=admin/form">+ Ajouter un utilisateur</a>
 </div>
@@ -9,6 +9,7 @@
 <div class="stats">
     <div class="stat"><span>Comptes</span><strong><?= (int) $stats['total'] ?></strong></div>
     <div class="stat"><span>Citoyens</span><strong><?= (int) $stats['citoyens'] ?></strong></div>
+    <div class="stat"><span>Chauffeurs</span><strong><?= (int) $stats['chauffeurs'] ?></strong></div>
     <div class="stat"><span>Admins</span><strong><?= (int) $stats['admins'] ?></strong></div>
     <div class="stat"><span>EcoPoints</span><strong><?= (int) $stats['points'] ?></strong></div>
 </div>

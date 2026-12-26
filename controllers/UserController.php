@@ -69,7 +69,7 @@ class UserController
             checkCsrf();
             $u['name'] = trim($_POST['name'] ?? '');
             $u['email'] = trim($_POST['email'] ?? '');
-            $u['role'] = ($_POST['role'] ?? '') === 'admin' ? 'admin' : 'citoyen';
+            $u['role'] = in_array($_POST['role'] ?? '', ['citoyen', 'chauffeur', 'admin'], true) ? $_POST['role'] : 'citoyen';
             if ($id === currentUser()['id']) {
                 $u['role'] = 'admin';
             }

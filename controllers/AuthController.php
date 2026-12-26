@@ -43,7 +43,7 @@ class AuthController
                 }
                 session_regenerate_id(true);
                 $_SESSION['user'] = ['id' => (int) $user['id'], 'name' => $user['name'], 'role' => $user['role']];
-                redirect($user['role'] === 'admin' ? 'admin/users' : 'profile');
+                redirect(['admin' => 'admin/users', 'chauffeur' => 'driver'][$user['role']] ?? 'profile');
             }
             $errors['login'] = 'Email ou mot de passe incorrect.';
         }

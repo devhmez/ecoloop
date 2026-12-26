@@ -20,6 +20,7 @@ class User
     {
         return db()->query("SELECT COUNT(*) AS total,
                                    SUM(role = 'citoyen') AS citoyens,
+                                   SUM(role = 'chauffeur') AS chauffeurs,
                                    SUM(role = 'admin') AS admins,
                                    COALESCE(SUM(points), 0) AS points
                             FROM users")->fetch();
@@ -91,6 +92,12 @@ class User
         $st = db()->prepare('SELECT * FROM users WHERE reset_token = ? AND reset_expires > NOW()');
         $st->execute([$token]);
         return $st->fetch() ?: null;
+    }
+
+    // Liste des chauffeurs (pour assigner un signalement)
+    public static function drivers(): array
+    {
+        return db()->query("SELECT id, name FROM users WHERE role = 'chauffeur' ORDER BY name")->fetchAll();
     }
 
     // Contrôle de saisie côté serveur (le JavaScript peut être désactivé, donc on revérifie ici)
