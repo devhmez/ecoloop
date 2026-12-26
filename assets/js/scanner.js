@@ -94,7 +94,7 @@ async function classify() {
         li.children[0].textContent = p.className;
         li.querySelector('i').style.width = percent + '%';
         li.children[2].textContent = percent + ' %';
-        guesses.appendChild(li);
+        if (percent > 0) guesses.appendChild(li);
         addHidden('labels[]', p.className);
         addHidden('probas[]', p.probability);
     });
