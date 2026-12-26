@@ -19,6 +19,15 @@ require_once __DIR__ . '/controllers/DistrictController.php';
 
 $citizens = new CitizenController();
 $districts = new DistrictController();
+require_once __DIR__ . '/controllers/DashboardController.php';
+require_once __DIR__ . '/controllers/CollecteController.php';
+require_once __DIR__ . '/controllers/VehiculeController.php';
+require_once __DIR__ . '/controllers/PickupController.php';
+
+$dashboard = new DashboardController();
+$collectes = new CollecteController();
+$vehicules = new VehiculeController();
+$pickups = new PickupController();
 
 $routes = [
     'districts'             => [$districts, 'publicList'],
@@ -52,6 +61,25 @@ $routes = [
     'admin/districts' => [$districts, 'index'],
     'admin/district-form'   => [$districts, 'form'],
     'admin/district-delete' => [$districts, 'delete'],
+
+    // Module Collectes (Pickup) et Véhicules : back office
+    'admin/dashboard'         => [$dashboard, 'index'],
+    'admin/collectes'         => [$collectes, 'index'],
+    'admin/collectes/show'    => [$collectes, 'show'],
+    'admin/collectes/form'    => [$collectes, 'form'],
+    'admin/collectes/assign'  => [$collectes, 'assign'],
+    'admin/collectes/status'  => [$collectes, 'status'],
+    'admin/collectes/delete'  => [$collectes, 'delete'],
+    'admin/vehicules'         => [$vehicules, 'index'],
+    'admin/vehicules/form'    => [$vehicules, 'form'],
+    'admin/vehicules/status'  => [$vehicules, 'status'],
+    'admin/vehicules/delete'  => [$vehicules, 'delete'],
+
+    // Module Collectes (Pickup) : front office
+    'pickups'        => [$pickups, 'index'],
+    'pickups/new'    => [$pickups, 'create'],
+    'pickups/show'   => [$pickups, 'show'],
+    'pickups/cancel' => [$pickups, 'cancel'],
 ];
 
 $route = $_GET['r'] ?? (currentUser() ? 'profile' : 'login');

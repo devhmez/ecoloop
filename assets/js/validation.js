@@ -6,6 +6,8 @@ const rules = {
     min: (value, n) => value.trim().length >= Number(n) || 'Au moins ' + n + ' caractères.',
     max: (value, n) => value.trim().length <= Number(n) || 'Au plus ' + n + ' caractères.',
     number: (value) => /^\d+$/.test(value.trim()) || 'Un nombre entier positif.',
+    positive: (value) => Number(value.replace(',', '.')) > 0 || 'Entre un nombre supérieur à 0.',
+    datetime: (value) => !isNaN(Date.parse(value)) || 'Choisis une date et une heure valides.',
     email: (value) => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(value) || 'Adresse email invalide.',
     password: (value) => (value.length >= 8 && /[0-9]/.test(value)) || 'Au moins 8 caractères, dont un chiffre.',
     same: (value, other, form) => value === form.elements[other].value || 'Les deux mots de passe ne correspondent pas.',

@@ -25,15 +25,25 @@ function redirect(string $route): never
 }
 
 // Garde un message pour la page suivante, ou le récupère une seule fois
-function flash(?string $message = null): ?string
+// $type change la couleur du message : 'ok', 'warn' ou 'error'
+function flash(?string $message = null, string $type = 'ok'): ?string
 {
     if ($message !== null) {
         $_SESSION['flash'] = $message;
+        $_SESSION['flash_type'] = $type;
         return null;
     }
     $message = $_SESSION['flash'] ?? null;
     unset($_SESSION['flash']);
     return $message;
+}
+
+// Type du dernier message (à lire juste après flash())
+function flashType(): string
+{
+    $type = $_SESSION['flash_type'] ?? 'ok';
+    unset($_SESSION['flash_type']);
+    return $type;
 }
 
 // Jeton CSRF : prouve que le formulaire vient bien de notre site
