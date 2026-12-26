@@ -18,6 +18,11 @@
     .pager a.on { background: var(--green-dark); color: var(--lime); border-color: var(--green-dark); }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
     @media (max-width: 760px) { .form-grid { grid-template-columns: 1fr; } }
+    #map, #picker { height: 400px; border-radius: 18px; border: 1px solid var(--line); z-index: 0; margin-top: 20px; }
+    #picker { height: 320px; margin-top: 8px; }
+    .map-msg { padding: 22px; color: var(--muted); }
+    .btn-map { margin-top: 6px; padding: 8px 14px; font-size: .88rem; }
+    .small { font-size: .88rem; }
     th a { color: inherit; }
     .badge.actif { background: #d9f0e3; color: var(--green-dark); }
     .badge.inactif { background: #fdecec; color: var(--red); }

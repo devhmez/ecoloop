@@ -1,5 +1,4 @@
-// Contrôle de saisie en JavaScript (la validation HTML5 est interdite dans le projet)
-// Chaque champ indique ses règles dans data-rules, par exemple "required|email"
+
 
 const rules = {
     required: (value) => value.trim() !== '' || 'Ce champ est obligatoire.',

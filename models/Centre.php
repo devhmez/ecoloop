@@ -1,10 +1,10 @@
 <?php
-// Modèle Centre : toutes les requêtes SQL sur les tables centre et centre_categorie
+
 require_once __DIR__ . '/../config/database.php';
 
 class Centre
 {
-    // Matières acceptées : clé enregistrée en base => libellé affiché
+   
     public const MATERIALS = [
         'plastique'    => 'Plastique',
         'verre'        => 'Verre',
@@ -17,7 +17,10 @@ class Centre
 
     public const SORTS = ['nom', 'ville', 'distance'];
 
-    // Points de départ proposés au citoyen pour trouver le centre le plus proche
+    // Rayons proposés pour le filtre « distance maximale » (en km)
+    public const RADII = [5, 10, 20, 50];
+
+    
     public const POINTS = [
         ['label' => 'Tunis centre-ville', 'lat' => 36.8065, 'lng' => 10.1815],
         ['label' => 'Ariana', 'lat' => 36.866, 'lng' => 10.165],
@@ -27,7 +30,7 @@ class Centre
         ['label' => 'Ben Arous', 'lat' => 36.753, 'lng' => 10.219],
     ];
 
-    // Distance en km entre deux points GPS (formule de Haversine)
+    
     public static function haversine(float $lat1, float $lng1, float $lat2, float $lng2): float
     {
         $r = 6371;
@@ -37,7 +40,7 @@ class Centre
         return 2 * $r * asin(sqrt($a));
     }
 
-    // READ : liste filtrée (recherche, matière, statut) puis triée. $f vient du contrôleur.
+    
     public static function search(array $f): array
     {
         $sql = 'SELECT c.*, GROUP_CONCAT(cc.categorie ORDER BY cc.categorie) AS cats
@@ -49,6 +52,10 @@ class Centre
         if ($f['cat'] !== '') {
             $sql .= ' AND EXISTS (SELECT 1 FROM centre_categorie x WHERE x.centre_id = c.id AND x.categorie = ?)';
             $params[] = $f['cat'];
+        }
+        if ($f['ville'] !== '') {
+            $sql .= ' AND c.ville = ?';
+            $params[] = $f['ville'];
         }
         if ($f['status'] === 'actif' || $f['status'] === 'inactif') {
             $sql .= ' AND c.actif = ?';
@@ -66,6 +73,11 @@ class Centre
         }
         unset($r);
 
+        // Filtre « distance maximale » : on garde les centres situés dans le rayon choisi
+        if ($hasPos && $f['rayon'] !== null) {
+            $rows = array_values(array_filter($rows, fn(array $r): bool => $r['distance'] <= $f['rayon']));
+        }
+
         $sort = in_array($f['sort'], self::SORTS, true) ? $f['sort'] : 'nom';
         if ($sort === 'distance' && !$hasPos) {
             $sort = 'nom';
@@ -79,7 +91,14 @@ class Centre
         return $rows;
     }
 
-    // Découpe une liste en pages
+    
+    // READ : liste des villes qui ont au moins un centre (pour le menu déroulant « Ville »)
+    public static function cities(bool $onlyActive = true): array
+    {
+        $sql = 'SELECT DISTINCT ville FROM centre' . ($onlyActive ? ' WHERE actif = 1' : '') . ' ORDER BY ville';
+        return db()->query($sql)->fetchAll(PDO::FETCH_COLUMN);
+    }
+
     public static function paginate(array $rows, int $page, int $perPage): array
     {
         $total = count($rows);
@@ -93,7 +112,7 @@ class Centre
         ];
     }
 
-    // READ : un centre grâce à son id (avec ses matières)
+    
     public static function find(int $id): ?array
     {
         $st = db()->prepare('SELECT * FROM centre WHERE id = ?');
@@ -108,7 +127,7 @@ class Centre
         return $c;
     }
 
-    // CREATE : ajoute un centre et ses matières (en une seule transaction)
+   
     public static function create(array $d): int
     {
         $pdo = db();
@@ -128,7 +147,7 @@ class Centre
         }
     }
 
-    // UPDATE : modifie un centre et ses matières
+    
     public static function update(int $id, array $d): void
     {
         $pdo = db();
@@ -146,7 +165,7 @@ class Centre
         }
     }
 
-    // DELETE : supprime un centre (ses matières partent avec lui grâce à ON DELETE CASCADE)
+    
     public static function delete(int $id): void
     {
         $st = db()->prepare('DELETE FROM centre WHERE id = ?');
@@ -163,7 +182,7 @@ class Centre
         }
     }
 
-    // Contrôle de saisie côté serveur
+    
     public static function validate(array $d, ?int $ignoreId = null): array
     {
         $errors = [];
