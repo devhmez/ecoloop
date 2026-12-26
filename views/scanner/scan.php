@@ -3,6 +3,7 @@
         <h1>Scanner IA</h1>
         <p class="muted">Prends ton déchet en photo : l'IA le reconnaît et te dit dans quelle poubelle le jeter.</p>
     </div>
+    <a class="btn btn-light" href="index.php?r=scanner/historique">Mes scans</a>
 </div>
 
 <div class="scan-grid">

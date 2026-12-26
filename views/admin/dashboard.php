@@ -2,7 +2,7 @@
     <div>
         <span class="hero-kicker"><?= e(date('d/m/Y')) ?> · Espace administration</span>
         <h1>Bonjour, <?= e(currentUser()['name']) ?></h1>
-        <p>Voici l'état des collectes et de la flotte de véhicules.</p>
+        <p>Voici l'état de la plateforme : <?= (int) $users['total'] ?> utilisateurs inscrits.</p>
     </div>
     <div class="hero-actions">
         <a class="btn btn-lime" href="index.php?r=admin/collectes/form">+ Nouvelle collecte</a>
@@ -25,10 +25,13 @@
     <div class="stat has-icon orange"><i class="stat-icon">▶️</i><div><span>En cours</span><strong><?= (int) $collectes['En cours'] ?></strong></div></div>
     <div class="stat has-icon"><i class="stat-icon">🏁</i><div><span>Terminées</span><strong><?= (int) $collectes['Terminée'] ?></strong></div></div>
 </div>
+
+<h2 class="section">À suivre</h2>
 <div class="stats">
-    <div class="stat has-icon red"><i class="stat-icon">✖️</i><div><span>Annulées</span><strong><?= (int) $collectes['Annulée'] ?></strong></div></div>
+    <div class="stat has-icon red"><i class="stat-icon">✖️</i><div><span>Collectes annulées</span><strong><?= (int) $collectes['Annulée'] ?></strong></div></div>
     <div class="stat has-icon blue"><i class="stat-icon">📌</i><div><span>Sans véhicule</span><strong><?= count($unassigned) ?></strong></div></div>
-    <div class="stat has-icon"><i class="stat-icon">👥</i><div><span>Utilisateurs</span><strong><?= (int) $users['total'] ?></strong></div></div>
+    <div class="stat has-icon orange"><i class="stat-icon">🚩</i><div><span>Signalements en attente</span><strong><?= $reportsPending ?></strong></div></div>
+    <div class="stat has-icon"><i class="stat-icon">🎁</i><div><span>Échanges à valider</span><strong><?= $echangesPending ?></strong></div></div>
 </div>
 
 <div class="two-cols">
@@ -56,7 +59,7 @@
     <div>
         <section class="card">
             <h2>À affecter</h2>
-            <?php foreach ($unassigned as $c): ?>
+            <?php foreach (array_slice($unassigned, 0, 5) as $c): ?>
                 <p class="todo">
                     <strong><?= e(formatDate($c['date_collecte'])) ?></strong>
                     <small class="sub"><?= e($c['adresse']) ?></small>

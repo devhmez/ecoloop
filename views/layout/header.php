@@ -15,9 +15,7 @@ $isAdminPage = str_starts_with($_GET['r'] ?? '', 'admin');
     <a class="logo" href="index.php"><span class="logo-mark">♻</span> EcoLoop</a>
     <button class="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="main-nav">☰</button>
 
-    <?php if ($isAdminPage): ?>
-        <a class="back-link" href="index.php?r=scanner">Voir le site</a>
-    <?php else: ?>
+    <?php if (!$isAdminPage): ?>
         <nav id="main-nav">
             <?php if ($role === 'chauffeur'): ?>
                 <?= navLink('driver', 'Mes missions') ?>
@@ -54,6 +52,7 @@ $isAdminPage = str_starts_with($_GET['r'] ?? '', 'admin');
 <div class="layout">
 <?php if ($isAdminPage): ?>
     <nav id="main-nav" class="sidebar">
+        <a href="index.php?r=scanner">← Voir le site</a>
         <?= navLink('admin/dashboard', 'Tableau de bord') ?>
         <span>Utilisateurs</span>
         <?= navLink('admin/users', 'Comptes') ?>

@@ -23,7 +23,7 @@
                         <form method="post" action="index.php?r=admin/recompense-restock" class="inline">
                             <input type="hidden" name="csrf" value="<?= e(csrf()) ?>">
                             <input type="hidden" name="id" value="<?= (int) $r['id'] ?>">
-                            <button class="link">+10 stock</button>
+                            <button class="link">+10</button>
                         </form>
                         <form method="post" action="index.php?r=admin/recompense-toggle" class="inline">
                             <input type="hidden" name="csrf" value="<?= e(csrf()) ?>">
