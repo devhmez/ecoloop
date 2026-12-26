@@ -1,11 +1,11 @@
 <section class="card narrow">
     <h1><?= $id > 0 ? 'Modifier un utilisateur' : 'Ajouter un utilisateur' ?></h1>
     <p class="muted"><?= $id > 0 ? 'Change le nom, l\'email ou le rôle.' : 'Crée un compte citoyen ou administrateur.' ?></p>
-    <form method="post" action="index.php?r=admin/form&id=<?= $id ?>" novalidate>
+    <form method="post" action="index.php?r=admin/form&amp;id=<?= $id ?>" novalidate>
         <input type="hidden" name="csrf" value="<?= e(csrf()) ?>">
 
         <label>Nom complet
-            <input type="text" name="name" value="<?= e($u['name']) ?>" data-rules="required|min:3">
+            <input type="text" name="name" value="<?= e($u['name']) ?>" data-rules="required|min:3|max:80">
             <small class="error"><?= e($errors['name'] ?? '') ?></small>
         </label>
 

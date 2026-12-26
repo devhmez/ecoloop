@@ -11,6 +11,9 @@ $auth = new AuthController();
 $users = new UserController();
 $scans = new ScanController();
 $materiaux = new MateriauController();
+require_once __DIR__ . '/controllers/CentreController.php';
+
+$centres = new CentreController();
 
 $routes = [
     'register'    => [$auth, 'register'],
@@ -32,6 +35,11 @@ $routes = [
     'admin/materiaux'       => [$materiaux, 'index'],
     'admin/materiau-form'   => [$materiaux, 'form'],
     'admin/materiau-delete' => [$materiaux, 'delete'],
+    'centres'              => [$centres, 'index'],
+    'admin/centres'        => [$centres, 'adminIndex'],
+    'admin/centre-form'    => [$centres, 'adminForm'],
+    'admin/centre-delete'  => [$centres, 'adminDelete'],
+    'admin/centres-export' => [$centres, 'adminExport'],
 ];
 
 $route = $_GET['r'] ?? (currentUser() ? 'profile' : 'login');

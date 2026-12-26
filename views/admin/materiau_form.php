@@ -20,7 +20,7 @@
         </label>
 
         <label>Points gagnés par scan
-            <input type="text" name="points" value="<?= e((string) $m['points']) ?>" data-rules="required|between:0,50">
+            <input type="text" name="points" value="<?= e((string) $m['points']) ?>" data-rules="required|number|between:0,50">
             <small class="error"><?= e($errors['points'] ?? '') ?></small>
         </label>
 
