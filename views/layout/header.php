@@ -11,9 +11,15 @@
     <a class="logo" href="index.php"><span class="logo-mark">♻</span> EcoLoop</a>
     <nav>
         <a href="index.php?r=centres">Centres</a>
+        <?php if (!currentUser() || currentUser()['role'] !== 'admin'): ?>
+            <a href="index.php?r=districts">Quartiers</a>
+            <a href="index.php?r=ranking">Citoyens</a>
+        <?php endif; ?>
         <?php if (currentUser()): ?>
             <?php if (currentUser()['role'] === 'admin'): ?>
                 <a href="index.php?r=admin/users">Utilisateurs</a>
+                <a href="index.php?r=admin/citizens">Citoyens</a>
+                <a href="index.php?r=admin/districts">Quartiers</a>
                 <a href="index.php?r=admin/materiaux">Matériaux</a>
                 <a href="index.php?r=admin/scans">Scans</a>
                 <a href="index.php?r=admin/centres">Gérer les centres</a>

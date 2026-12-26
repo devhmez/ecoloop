@@ -9,19 +9,22 @@ class AuthController
         $errors = [];
         $name = '';
         $email = '';
+        $districtId = null;
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             checkCsrf();
             $name = trim($_POST['name'] ?? '');
             $email = trim($_POST['email'] ?? '');
-            $errors = User::validate($name, $email)
+            $districtId = User::districtFromPost();
+            $errors = User::validate($name, $email, null, $districtId)
                     + User::validatePassword($_POST['password'] ?? '', $_POST['confirm'] ?? '');
             if (empty($errors)) {
-                User::create($name, $email, $_POST['password']);
+                User::create($name, $email, $_POST['password'], 'citoyen', $districtId);
                 flash('Compte créé ! Tu peux te connecter.');
                 redirect('login');
             }
         }
-        view('auth/register', compact('errors', 'name', 'email'));
+        $districts = District::all();
+        view('auth/register', compact('errors', 'name', 'email', 'districtId', 'districts'));
     }
 
     public function login(): void
@@ -33,6 +36,11 @@ class AuthController
             $email = trim($_POST['email'] ?? '');
             $user = User::findByEmail($email);
             if ($user !== null && password_verify($_POST['password'] ?? '', $user['password'])) {
+                if ($user['status'] === 'suspendu') {
+                    $errors['login'] = 'Ton compte est suspendu. Contacte un administrateur.';
+                    view('auth/login', compact('errors', 'email'));
+                    return;
+                }
                 session_regenerate_id(true);
                 $_SESSION['user'] = ['id' => (int) $user['id'], 'name' => $user['name'], 'role' => $user['role']];
                 redirect($user['role'] === 'admin' ? 'admin/users' : 'profile');

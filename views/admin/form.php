@@ -21,6 +21,16 @@
             </select>
         </label>
 
+        <label>Quartier
+            <select name="district_id">
+                <option value="">— Aucun —</option>
+                <?php foreach ($districts as $d): ?>
+                    <option value="<?= (int) $d['id'] ?>" <?= (int) ($u['district_id'] ?? 0) === (int) $d['id'] ? 'selected' : '' ?>><?= e($d['name']) ?></option>
+                <?php endforeach; ?>
+            </select>
+            <small class="error"><?= e($errors['district'] ?? '') ?></small>
+        </label>
+
         <?php if ($id === 0): ?>
             <label>Mot de passe
                 <input type="password" name="password" data-rules="required|password">

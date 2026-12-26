@@ -16,6 +16,16 @@
                 <small class="error"><?= e($errors['email'] ?? '') ?></small>
             </label>
 
+            <label>Quartier (facultatif)
+                <select name="district_id">
+                    <option value="">— Aucun —</option>
+                    <?php foreach ($districts as $d): ?>
+                        <option value="<?= (int) $d['id'] ?>" <?= (int) $districtId === (int) $d['id'] ? 'selected' : '' ?>><?= e($d['name']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <small class="error"><?= e($errors['district'] ?? '') ?></small>
+            </label>
+
             <label>Mot de passe
                 <input type="password" name="password" placeholder="8 caractères dont un chiffre" data-rules="required|password">
                 <small class="error"><?= e($errors['password'] ?? '') ?></small>

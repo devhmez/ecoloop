@@ -84,3 +84,8 @@ function view(string $file, array $data = []): void
     require __DIR__ . '/../views/' . $file . '.php';
     require __DIR__ . '/../views/layout/footer.php';
 }
+function shortName(string $name): string
+{
+    $parts = explode(' ', trim($name));
+    return count($parts) > 1 ? $parts[0] . ' ' . mb_strtoupper(mb_substr($parts[1], 0, 1)) . '.' : $parts[0];
+}

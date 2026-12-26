@@ -1,14 +1,16 @@
 <?php
 // Modèle User : toutes les requêtes SQL sur la table users
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/District.php';
 
 class User
 {
     // READ : liste des utilisateurs, avec recherche par nom ou email
     public static function all(string $search = ''): array
     {
-        $st = db()->prepare('SELECT id, name, email, role, points, created_at FROM users
-                             WHERE name LIKE ? OR email LIKE ? ORDER BY created_at DESC');
+        $st = db()->prepare('SELECT u.id, u.name, u.email, u.role, u.status, u.points, u.created_at, d.name AS district
+                             FROM users u LEFT JOIN districts d ON d.id = u.district_id
+                             WHERE u.name LIKE ? OR u.email LIKE ? ORDER BY u.created_at DESC');
         $st->execute(['%' . $search . '%', '%' . $search . '%']);
         return $st->fetchAll();
     }
@@ -26,7 +28,8 @@ class User
     // READ : un seul utilisateur grâce à son id
     public static function find(int $id): ?array
     {
-        $st = db()->prepare('SELECT id, name, email, role, points, created_at FROM users WHERE id = ?');
+        $st = db()->prepare('SELECT u.id, u.name, u.email, u.role, u.status, u.district_id, u.points, u.reports, u.created_at, d.name AS district
+                             FROM users u LEFT JOIN districts d ON d.id = u.district_id WHERE u.id = ?');
         $st->execute([$id]);
         return $st->fetch() ?: null;
     }
@@ -40,17 +43,17 @@ class User
     }
 
     // CREATE : ajoute un utilisateur (le mot de passe est haché, jamais stocké en clair)
-    public static function create(string $name, string $email, string $password, string $role = 'citoyen'): void
+    public static function create(string $name, string $email, string $password, string $role = 'citoyen', ?int $districtId = null): void
     {
-        $st = db()->prepare('INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)');
-        $st->execute([$name, $email, password_hash($password, PASSWORD_DEFAULT), $role]);
+        $st = db()->prepare('INSERT INTO users (name, email, password, role, district_id) VALUES (?, ?, ?, ?, ?)');
+        $st->execute([$name, $email, password_hash($password, PASSWORD_DEFAULT), $role, $districtId]);
     }
 
-    // UPDATE : modifie le nom, l'email et le rôle
-    public static function update(int $id, string $name, string $email, string $role): void
+    // UPDATE : modifie le nom, l'email, le rôle et le quartier
+    public static function update(int $id, string $name, string $email, string $role, ?int $districtId = null): void
     {
-        $st = db()->prepare('UPDATE users SET name = ?, email = ?, role = ? WHERE id = ?');
-        $st->execute([$name, $email, $role, $id]);
+        $st = db()->prepare('UPDATE users SET name = ?, email = ?, role = ?, district_id = ? WHERE id = ?');
+        $st->execute([$name, $email, $role, $districtId, $id]);
     }
 
     // UPDATE : nouveau mot de passe (et on efface le lien "mot de passe oublié")
@@ -91,9 +94,12 @@ class User
     }
 
     // Contrôle de saisie côté serveur (le JavaScript peut être désactivé, donc on revérifie ici)
-    public static function validate(string $name, string $email, ?int $ignoreId = null): array
+    public static function validate(string $name, string $email, ?int $ignoreId = null, ?int $districtId = null): array
     {
         $errors = [];
+        if ($districtId !== null && !District::exists($districtId)) {
+            $errors['district'] = 'Quartier inconnu.';
+        }
         if (mb_strlen($name) < 3 || mb_strlen($name) > 80) {
             $errors['name'] = 'Le nom doit contenir entre 3 et 80 caractères.';
         }
@@ -117,5 +123,12 @@ class User
             $errors['confirm'] = 'Les deux mots de passe ne correspondent pas.';
         }
         return $errors;
+    }
+
+    // Lit le quartier envoyé par un formulaire : "" -> null (aucun quartier)
+    public static function districtFromPost(): ?int
+    {
+        $id = (int) ($_POST['district_id'] ?? 0);
+        return $id > 0 ? $id : null;
     }
 }

@@ -14,8 +14,15 @@ $materiaux = new MateriauController();
 require_once __DIR__ . '/controllers/CentreController.php';
 
 $centres = new CentreController();
+require_once __DIR__ . '/controllers/CitizenController.php';
+require_once __DIR__ . '/controllers/DistrictController.php';
+
+$citizens = new CitizenController();
+$districts = new DistrictController();
 
 $routes = [
+    'districts'             => [$districts, 'publicList'],
+    'ranking'               => [$citizens, 'ranking'],
     'register'    => [$auth, 'register'],
     'login'       => [$auth, 'login'],
     'logout'      => [$auth, 'logout'],
@@ -40,6 +47,11 @@ $routes = [
     'admin/centre-form'    => [$centres, 'adminForm'],
     'admin/centre-delete'  => [$centres, 'adminDelete'],
     'admin/centres-export' => [$centres, 'adminExport'],
+    'admin/citizens'  => [$citizens, 'index'],
+    'admin/toggle'    => [$citizens, 'toggle'],
+    'admin/districts' => [$districts, 'index'],
+    'admin/district-form'   => [$districts, 'form'],
+    'admin/district-delete' => [$districts, 'delete'],
 ];
 
 $route = $_GET['r'] ?? (currentUser() ? 'profile' : 'login');

@@ -4,6 +4,7 @@
         <div>
             <h1><?= e($me['name']) ?></h1>
             <span class="badge <?= e($me['role']) ?>"><?= e($me['role']) ?></span>
+            <?php if ($me['district']): ?><span class="badge"><?= e($me['district']) ?></span><?php endif; ?>
         </div>
         <div class="points"><strong><?= (int) $me['points'] ?></strong>EcoPoints</div>
     </div>

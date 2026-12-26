@@ -16,7 +16,7 @@ class UserController
             $me['email'] = trim($_POST['email'] ?? '');
             $errors = User::validate($me['name'], $me['email'], $me['id']);
             if (empty($errors)) {
-                User::update($me['id'], $me['name'], $me['email'], $me['role']);
+                User::update($me['id'], $me['name'], $me['email'], $me['role'], $me['district_id']);
                 $_SESSION['user']['name'] = $me['name'];
                 flash('Profil mis à jour.');
                 redirect('profile');
@@ -60,7 +60,7 @@ class UserController
     {
         requireAdmin();
         $id = (int) ($_GET['id'] ?? 0);
-        $u = $id > 0 ? User::find($id) : ['name' => '', 'email' => '', 'role' => 'citoyen'];
+        $u = $id > 0 ? User::find($id) : ['name' => '', 'email' => '', 'role' => 'citoyen', 'district_id' => null];
         if ($u === null) {
             redirect('admin/users');
         }
@@ -73,22 +73,24 @@ class UserController
             if ($id === currentUser()['id']) {
                 $u['role'] = 'admin';
             }
-            $errors = User::validate($u['name'], $u['email'], $id ?: null);
+            $u['district_id'] = User::districtFromPost();
+            $errors = User::validate($u['name'], $u['email'], $id ?: null, $u['district_id']);
             if ($id === 0) {
                 $errors += User::validatePassword($_POST['password'] ?? '', $_POST['password'] ?? '');
             }
             if (empty($errors)) {
                 if ($id > 0) {
-                    User::update($id, $u['name'], $u['email'], $u['role']);
+                    User::update($id, $u['name'], $u['email'], $u['role'], $u['district_id']);
                     flash('Utilisateur modifié.');
                 } else {
-                    User::create($u['name'], $u['email'], $_POST['password'], $u['role']);
+                    User::create($u['name'], $u['email'], $_POST['password'], $u['role'], $u['district_id']);
                     flash('Utilisateur ajouté.');
                 }
                 redirect('admin/users');
             }
         }
-        view('admin/form', compact('u', 'id', 'errors'));
+        $districts = District::all();
+        view('admin/form', compact('u', 'id', 'errors', 'districts'));
     }
 
     // BACK : supprimer un utilisateur (formulaire POST, jamais un simple lien)

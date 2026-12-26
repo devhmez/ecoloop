@@ -22,7 +22,7 @@
 
     <div class="table-wrap">
         <table>
-            <tr><th>Utilisateur</th><th>Rôle</th><th>Points</th><th>Inscrit le</th><th></th></tr>
+            <tr><th>Utilisateur</th><th>Rôle</th><th>Quartier</th><th>Statut</th><th>Points</th><th>Inscrit le</th><th></th></tr>
             <?php foreach ($users as $u): ?>
                 <tr>
                     <td class="who">
@@ -30,6 +30,8 @@
                         <div><?= e($u['name']) ?><small><?= e($u['email']) ?></small></div>
                     </td>
                     <td><span class="badge <?= e($u['role']) ?>"><?= e($u['role']) ?></span></td>
+                    <td><?= e($u['district'] ?? '—') ?></td>
+                    <td><span class="badge <?= e($u['status']) ?>"><?= e($u['status']) ?></span></td>
                     <td><?= (int) $u['points'] ?></td>
                     <td><?= e(date('d/m/Y', strtotime($u['created_at']))) ?></td>
                     <td class="actions">
@@ -43,7 +45,7 @@
                 </tr>
             <?php endforeach; ?>
             <?php if (empty($users)): ?>
-                <tr><td colspan="5">Aucun utilisateur trouvé.</td></tr>
+                <tr><td colspan="7">Aucun utilisateur trouvé.</td></tr>
             <?php endif; ?>
         </table>
     </div>
