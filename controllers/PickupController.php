@@ -1,10 +1,8 @@
 <?php
-// Contrôleur Pickup : demandes de collecte faites par les utilisateurs connectés (front office)
 require_once __DIR__ . '/../models/Collecte.php';
 
 class PickupController
 {
-    // FRONT : mes demandes de collecte (avec recherche et filtres) et leur statut
     public function index(): void
     {
         requireLogin();
@@ -17,7 +15,6 @@ class PickupController
         view('pickups/index', compact('collectes', 'filters', 'total', 'paging', 'stats'));
     }
 
-    // FRONT : formulaire de demande de collecte
     public function create(): void
     {
         requireLogin();
@@ -25,7 +22,7 @@ class PickupController
         $errors = [];
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             checkCsrf();
-            [$values, $errors] = Collecte::clean($_POST, true);   // la date doit être dans le futur
+            [$values, $errors] = Collecte::clean($_POST, true);
             if (empty($errors)) {
                 try {
                     $id = Collecte::create($values, currentUser()['id']);
@@ -39,7 +36,6 @@ class PickupController
         view('pickups/form', compact('values', 'errors'));
     }
 
-    // FRONT : détails d'une de mes demandes (jamais celles des autres)
     public function show(): void
     {
         requireLogin();
@@ -51,7 +47,6 @@ class PickupController
         view('pickups/show', compact('c'));
     }
 
-    // FRONT : annuler ma demande (seulement si elle est « En attente »)
     public function cancel(): void
     {
         requireLogin();

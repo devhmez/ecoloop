@@ -1,7 +1,3 @@
-<?php
-// Champs communs du formulaire de collecte (admin et front office)
-// Variables attendues : $values (valeurs saisies), $errors (erreurs par champ)
-?>
 <label>Date et heure de la collecte
     <input type="datetime-local" name="date_collecte" value="<?= e(inputDatetime($values['date_collecte'])) ?>" data-rules="required|datetime">
     <small class="error"><?= e($errors['date_collecte'] ?? '') ?></small>
@@ -16,7 +12,7 @@
 </label>
 
 <label>Adresse de la collecte
-    <input type="text" name="adresse" maxlength="255" value="<?= e($values['adresse']) ?>" placeholder="12 Rue Ibn Khaldoun, Ariana" data-rules="required|min:5">
+    <input type="text" name="adresse" value="<?= e($values['adresse']) ?>" placeholder="12 Rue Ibn Khaldoun, Ariana" data-rules="required|min:5|max:255">
     <small class="error"><?= e($errors['adresse'] ?? '') ?></small>
 </label>
 
@@ -26,6 +22,6 @@
 </label>
 
 <label>Description (facultatif)
-    <textarea name="description" rows="3" maxlength="2000" placeholder="Accès, consignes pour l'équipe…"><?= e($values['description']) ?></textarea>
+    <textarea name="description" rows="3" placeholder="Accès, consignes pour l'équipe…"><?= e($values['description']) ?></textarea>
     <small class="error"><?= e($errors['description'] ?? '') ?></small>
 </label>

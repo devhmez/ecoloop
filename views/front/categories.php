@@ -1,18 +1,17 @@
-<?php
-// View: Waste Categories (Front Office, lecture seule). Variables: $categories, $flash
-$active = 'categories';
-require __DIR__ . '/../layout/header.php';
-?>
-<?php if ($flash): ?><div class="flash" role="status"><?= e($flash) ?></div><?php endif; ?>
-<div class="ph"><div><h1>Waste Categories</h1><p class="muted">The types of waste you can report.</p></div>
-  <a class="btn btn-primary" href="<?= url('report') ?>"><?= icon('flag', 18) ?> Report waste</a></div>
-<div class="grid two gap-top">
-  <?php foreach ($categories as $c): ?>
-    <div class="card pad stack">
-      <div class="row between"><?= cat_badge($c) ?><span class="muted sm"><?= (int)$c['total'] ?> reports</span></div>
-      <p><?= e($c['description']) ?></p>
+<div class="top">
+    <div>
+        <h1>Catégories de déchets</h1>
+        <p class="muted">Les types de déchets que tu peux signaler.</p>
     </div>
-  <?php endforeach; ?>
-  <?php if (!$categories): ?><p class="muted">No category yet.</p><?php endif; ?>
+    <a class="btn" href="index.php?r=report">Signaler un déchet</a>
 </div>
-<?php require __DIR__ . '/../layout/footer.php'; ?>
+
+<div class="district-grid">
+    <?php foreach ($categories as $c): ?>
+        <article class="card district">
+            <div><?= categoryBadge($c) ?></div>
+            <p><?= e($c['description']) ?></p>
+            <small class="sub"><?= (int) $c['total'] ?> signalement(s)</small>
+        </article>
+    <?php endforeach; ?>
+</div>

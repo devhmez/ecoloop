@@ -1,11 +1,9 @@
 <?php
-// Contrôleur Collecte : gestion des collectes (back office)
 require_once __DIR__ . '/../models/Collecte.php';
 require_once __DIR__ . '/../models/Vehicule.php';
 
 class CollecteController
 {
-    // BACK : liste avec recherche et filtres (date, type de déchet, statut)
     public function index(): void
     {
         requireAdmin();
@@ -16,7 +14,6 @@ class CollecteController
         view('admin/collectes/index', compact('collectes', 'filters', 'total', 'paging'));
     }
 
-    // BACK : détails d'une collecte et actions possibles
     public function show(): void
     {
         requireAdmin();
@@ -28,7 +25,6 @@ class CollecteController
         view('admin/collectes/show', compact('c'));
     }
 
-    // BACK : ajouter (sans id) ou modifier (avec id) une collecte
     public function form(): void
     {
         requireAdmin();
@@ -58,7 +54,7 @@ class CollecteController
                         Collecte::update($id, $values);
                         flash('Collecte n°' . $id . ' modifiée.');
                     } else {
-                        $id = Collecte::create($values);   // « En attente », sans véhicule
+                        $id = Collecte::create($values);
                         flash('Collecte n°' . $id . ' créée. Tu peux maintenant lui affecter un véhicule.');
                     }
                     redirect('admin/collectes/show&id=' . $id);
@@ -70,7 +66,6 @@ class CollecteController
         view('admin/collectes/form', compact('id', 'values', 'errors'));
     }
 
-    // BACK : choisir le véhicule d'une collecte « En attente »
     public function assign(): void
     {
         requireAdmin();
@@ -103,7 +98,6 @@ class CollecteController
         view('admin/collectes/assign', compact('c', 'vehicules'));
     }
 
-    // BACK : changer le statut (POST uniquement)
     public function status(): void
     {
         requireAdmin();
@@ -121,7 +115,6 @@ class CollecteController
         redirect('admin/collectes/show&id=' . $id);
     }
 
-    // BACK : supprimer une collecte (POST uniquement)
     public function delete(): void
     {
         requireAdmin();

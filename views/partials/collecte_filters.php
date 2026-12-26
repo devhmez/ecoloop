@@ -1,7 +1,3 @@
-<?php
-// Formulaire de recherche et de filtres d'une liste de collectes
-// Variables attendues : $filters, $route (ex. 'admin/collectes')
-?>
 <form method="get" action="index.php" class="filters">
     <input type="hidden" name="r" value="<?= e($route) ?>">
     <label>Recherche

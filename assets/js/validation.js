@@ -1,6 +1,3 @@
-// Contrôle de saisie en JavaScript (la validation HTML5 est interdite dans le projet)
-// Chaque champ indique ses règles dans data-rules, par exemple "required|email"
-
 const rules = {
     required: (value) => value.trim() !== '' || 'Ce champ est obligatoire.',
     min: (value, n) => value.trim().length >= Number(n) || 'Au moins ' + n + ' caractères.',
@@ -11,6 +8,7 @@ const rules = {
     email: (value) => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(value) || 'Adresse email invalide.',
     password: (value) => (value.length >= 8 && /[0-9]/.test(value)) || 'Au moins 8 caractères, dont un chiffre.',
     same: (value, other, form) => value === form.elements[other].value || 'Les deux mots de passe ne correspondent pas.',
+    choice: (value, name, form) => form.elements[name].value !== '' || 'Fais un choix.',
     phone: (value) => value.trim() === '' || /^\+?[0-9 ]{6,20}$/.test(value.trim()) || 'Téléphone invalide (ex. +216 71 000 000).',
     between: (value, range) => {
         const [a, b] = range.split(/[,-]/).map(Number);

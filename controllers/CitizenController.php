@@ -1,11 +1,9 @@
 <?php
-// Contrôleur Citizen (back office) : suivi des citoyens, suspension / réactivation
 require_once __DIR__ . '/../models/Citizen.php';
 require_once __DIR__ . '/../models/District.php';
 
 class CitizenController
 {
-    // BACK : liste des citoyens avec recherche, filtre par quartier et par statut
     public function index(): void
     {
         requireAdmin();
@@ -17,7 +15,6 @@ class CitizenController
         view('admin/citizens', compact('citizens', 'districts', 'q', 'districtId', 'status'));
     }
 
-    // BACK : suspendre ou réactiver un citoyen (POST + CSRF), puis retour à la liste avec les mêmes filtres
     public function toggle(): void
     {
         requireAdmin();

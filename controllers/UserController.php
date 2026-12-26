@@ -1,10 +1,8 @@
 <?php
-// Contrôleur User : profil (front office) et gestion des utilisateurs (back office)
 require_once __DIR__ . '/../models/User.php';
 
 class UserController
 {
-    // FRONT : l'utilisateur connecté modifie son nom et son email
     public function profile(): void
     {
         requireLogin();
@@ -25,7 +23,6 @@ class UserController
         view('user/profile', compact('me', 'errors'));
     }
 
-    // FRONT : changer son mot de passe (il faut connaître l'ancien)
     public function password(): void
     {
         requireLogin();
@@ -45,7 +42,6 @@ class UserController
         view('user/password', compact('errors'));
     }
 
-    // BACK : liste des utilisateurs avec recherche
     public function index(): void
     {
         requireAdmin();
@@ -55,7 +51,6 @@ class UserController
         view('admin/users', compact('users', 'q', 'stats'));
     }
 
-    // BACK : ajouter (sans id) ou modifier (avec id) un utilisateur
     public function form(): void
     {
         requireAdmin();
@@ -93,7 +88,6 @@ class UserController
         view('admin/form', compact('u', 'id', 'errors', 'districts'));
     }
 
-    // BACK : supprimer un utilisateur (formulaire POST, jamais un simple lien)
     public function delete(): void
     {
         requireAdmin();

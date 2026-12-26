@@ -1,26 +1,27 @@
 <?php
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/Category.php';
-// Model: waste reports (MySQL through PDO), linked to users and drivers
+require_once __DIR__ . '/Points.php';
+require_once __DIR__ . '/../helpers/report.php';
+
 class WasteReport
 {
-    const STATUSES    = ['Pending', 'In review', 'Assigned', 'Resolved'];
-    const PREFERENCES = ['Pickup within 48h', 'Scheduled pickup', 'Drop-off bin nearby', 'Special pickup'];
+    const STATUSES    = ['Pending' => 'En attente', 'In review' => 'En examen', 'Assigned' => 'Assigné', 'Resolved' => 'Résolu'];
+    const PREFERENCES = ['Collecte sous 48 h', 'Collecte planifiée', 'Bac de dépôt à proximité', 'Collecte spéciale'];
 
     private const SELECT = 'SELECT r.*, c.nom AS cat_nom, c.couleur AS cat_color, c.icone AS cat_icon, u.name, d.name AS driver_name FROM signalement r JOIN categorie_dechet c ON c.id = r.categorie_id JOIN users u ON u.id = r.user_id LEFT JOIN users d ON d.id = r.driver_id';
 
     private static function db(): PDO
     {
-        return db();   // connexion PDO de l'équipe (config/database.php)
+        return db();
     }
 
-    // Convert a database row to the array the views use
     private static function map(array $r): array
     {
         $t = strtotime($r['created_at']);
         return [
             'id'     => 'R-' . $r['id'],
-            'cat'    => $r['cat_nom'],          // nom de la catégorie (jointure)
+            'cat'    => $r['cat_nom'],
             'cat_id' => (int)$r['categorie_id'],
             'cat_color' => $r['cat_color'],
             'cat_icon'  => $r['cat_icon'],
@@ -31,14 +32,13 @@ class WasteReport
             'desc'   => $r['description'],
             'pref'   => $r['preference'],
             'status' => $r['status'],
-            'date'   => date('Y-m-d', $t) === date('Y-m-d') ? 'Today' : date('j M', $t),
+            'date'   => date('Y-m-d', $t) === date('Y-m-d') ? "Aujourd'hui" : date('d/m/Y', $t),
             'by'        => $r['name'],
             'driver'    => $r['driver_name'],
             'driver_id' => $r['driver_id'],
         ];
     }
 
-    // Coordonnée : chaîne vide -> NULL, sinon nombre
     private static function coord(string $v): ?float
     {
         return $v === '' ? null : round((float)$v, 6);
@@ -55,7 +55,6 @@ class WasteReport
         return array_map([self::class, 'map'], $rows);
     }
 
-    // Reports of the logged-in user
     public static function mine(): array
     {
         $st = self::db()->prepare(self::SELECT . ' WHERE r.user_id = ? ORDER BY r.id DESC');
@@ -73,7 +72,7 @@ class WasteReport
 
     public static function search(string $q = '', string $status = 'All'): array
     {
-        $sql = self::SELECT . " WHERE CONCAT('R-', r.id, r.location, u.name, c.nom) LIKE :q";
+        $sql = self::SELECT . " WHERE CONCAT_WS(' ', CONCAT('R-', r.id), r.location, u.name, c.nom) LIKE :q";
         $params = [':q' => '%' . trim($q) . '%'];
         if ($status !== 'All') { $sql .= ' AND r.status = :s'; $params[':s'] = $status; }
         $st = self::db()->prepare($sql . ' ORDER BY r.id DESC');
@@ -89,7 +88,6 @@ class WasteReport
         return (int)$st->fetchColumn();
     }
 
-    // Reports assigned to a driver (unfinished first)
     public static function forDriver(int $driverId): array
     {
         $st = self::db()->prepare(self::SELECT . " WHERE r.driver_id = ? ORDER BY (r.status = 'Resolved'), r.id DESC");
@@ -100,14 +98,13 @@ class WasteReport
     public static function validate(array $v): array
     {
         $e = [];
-        if (!Category::find((int)$v['cat']))                  $e['cat']  = 'Pick the type of waste.';
-        if (mb_strlen($v['loc']) < 3)                        $e['loc']  = 'Type a location of at least 3 characters.';
-        if (mb_strlen($v['desc']) < 10)                      $e['desc'] = 'Describe the problem in at least 10 characters.';
-        if (!in_array($v['pref'], self::PREFERENCES, true))  $e['pref'] = 'Choose a collection preference.';
-        // Position sur la carte : facultative, mais si elle est envoyée elle doit être valide
+        if (!Category::find((int)$v['cat']))                  $e['cat']  = 'Choisis le type de déchet.';
+        if (mb_strlen($v['loc']) < 3 || mb_strlen($v['loc']) > 160)                        $e['loc']  = "Indique un lieu (3 à 160 caractères).";
+        if (mb_strlen($v['desc']) < 10)                      $e['desc'] = 'Décris le problème en 10 caractères minimum.';
+        if (!in_array($v['pref'], self::PREFERENCES, true))  $e['pref'] = 'Choisis une préférence de collecte.';
         if ($v['lat'] !== '' || $v['lng'] !== '') {
             if (!is_numeric($v['lat']) || !is_numeric($v['lng']) || abs((float)$v['lat']) > 90 || abs((float)$v['lng']) > 180)
-                $e['loc'] = 'Invalid map position. Click on the map again.';
+                $e['loc'] = 'Position invalide. Clique à nouveau sur la carte.';
         }
         return $e;
     }
@@ -123,9 +120,18 @@ class WasteReport
 
     public static function setStatus(string $id, string $status): bool
     {
-        if (!in_array($status, self::STATUSES, true) || !self::find($id)) return false;
-        $st = self::db()->prepare('UPDATE signalement SET status = ? WHERE id = ?');
-        return $st->execute([$status, self::numeric($id)]);
+        $report = self::find($id);
+        if ($report === null || !isset(self::STATUSES[$status])) {
+            return false;
+        }
+        $st = db()->prepare('UPDATE signalement SET status = ? WHERE id = ?');
+        $st->execute([$status, self::numeric($id)]);
+
+        $description = 'Signalement ' . $report['id'] . ' résolu';
+        if ($status === 'Resolved' && !Points::exists($report['user_id'], $description)) {
+            Points::add($report['user_id'], Points::SIGNALEMENT, 'gain', $description);
+        }
+        return true;
     }
 
     public static function assign(string $id, int $driverId): bool
@@ -134,15 +140,13 @@ class WasteReport
         return $st->execute([$driverId, self::numeric($id)]);
     }
 
-    // A driver can only close the reports assigned to them
     public static function markDone(string $id, int $driverId): bool
     {
-        $st = self::db()->prepare("UPDATE signalement SET status = 'Resolved' WHERE id = ? AND driver_id = ?");
-        $st->execute([self::numeric($id), $driverId]);
-        return $st->rowCount() > 0;
+        $r = self::find($id);
+        if (!$r || (int) $r['driver_id'] !== $driverId || $r['status'] !== 'Assigned') return false;
+        return self::setStatus($id, 'Resolved');
     }
 
-    // UPDATE par le citoyen : seulement son propre signalement, tant qu'il est "Pending"
     public static function updateOwn(string $id, array $v): bool
     {
         $st = self::db()->prepare("UPDATE signalement SET categorie_id = ?, location = ?, latitude = ?, longitude = ?, description = ?, preference = ? WHERE id = ? AND user_id = ? AND status = 'Pending'");
@@ -150,7 +154,6 @@ class WasteReport
         return $st->rowCount() > 0;
     }
 
-    // DELETE par le citoyen : seulement son propre signalement "Pending"
     public static function deleteOwn(string $id): bool
     {
         $st = self::db()->prepare("DELETE FROM signalement WHERE id = ? AND user_id = ? AND status = 'Pending'");
@@ -158,7 +161,6 @@ class WasteReport
         return $st->rowCount() > 0;
     }
 
-    // DELETE par l'administrateur
     public static function delete(string $id): bool
     {
         $st = self::db()->prepare('DELETE FROM signalement WHERE id = ?');

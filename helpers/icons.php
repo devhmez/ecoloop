@@ -1,5 +1,4 @@
 <?php
-// Inline SVG icons (Lucide-style paths)
 function icon(string $n, int $s = 20): string
 {
     static $ICONS = [
@@ -50,6 +49,8 @@ function icon(string $n, int $s = 20): string
         'chevron' => ['m6 9 6 6 6-6'],
         'filter' => ['M22 3H2l8 9.46V19l4 2v-8.54z'],
         'cpu' => ['M6 6h12v12H6z', 'M9 9h6v6H9z', 'M9 2v4', 'M15 2v4', 'M9 18v4', 'M15 18v4', 'M2 9h4', 'M2 15h4', 'M18 9h4', 'M18 15h4'],
+        'edit' => ['M12 20h9', 'M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'],
+        'trash' => ['M3 6h18', 'M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6', 'M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'],
         'recycle' => ['M7 19H4.8a1.8 1.8 0 0 1-1.6-2.6L5 13', 'm11 19 2 2-2 2', 'M8 8 5.5 4.5a1.8 1.8 0 0 1 3 0L10 7', 'M14 5.4l2.5-.9', 'M17 13l2.2 3.4a1.8 1.8 0 0 1-1.5 2.6H13'],
     ];
     $d = '';

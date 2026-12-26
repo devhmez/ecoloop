@@ -1,3 +1,7 @@
+<?php
+$role = currentUser()['role'] ?? 'visiteur';
+$isAdminPage = str_starts_with($_GET['r'] ?? '', 'admin');
+?>
 <!doctype html>
 <html lang="fr">
 <head>
@@ -9,36 +13,68 @@
 <body>
 <header class="nav">
     <a class="logo" href="index.php"><span class="logo-mark">♻</span> EcoLoop</a>
-    <nav>
-        <a href="index.php?r=centres">Centres</a>
-        <?php if (!currentUser() || currentUser()['role'] !== 'admin'): ?>
-            <a href="index.php?r=districts">Quartiers</a>
-            <a href="index.php?r=ranking">Citoyens</a>
-        <?php endif; ?>
-        <?php if (currentUser()): ?>
-            <?php if (currentUser()['role'] === 'admin'): ?>
-                <a href="index.php?r=admin/users">Utilisateurs</a>
-                <a href="index.php?r=admin/citizens">Citoyens</a>
-                <a href="index.php?r=admin/districts">Quartiers</a>
-                <a href="index.php?r=admin/materiaux">Matériaux</a>
-                <a href="index.php?r=admin/scans">Scans</a>
-                <a href="index.php?r=admin/centres">Gérer les centres</a>
+    <button class="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="main-nav">☰</button>
+
+    <?php if ($isAdminPage): ?>
+        <a class="back-link" href="index.php?r=scanner">Voir le site</a>
+    <?php else: ?>
+        <nav id="main-nav">
+            <?php if ($role === 'chauffeur'): ?>
+                <?= navLink('driver', 'Mes missions') ?>
+            <?php elseif ($role !== 'visiteur'): ?>
+                <?= navLink('scanner', 'Scanner') ?>
+                <?= navLink('report', 'Signaler') ?>
+                <?= navLink('pickups', 'Collectes') ?>
+                <?= navLink('recompenses', 'Récompenses') ?>
             <?php endif; ?>
-            <a href="index.php?r=scanner">Scanner</a>
-            <a href="index.php?r=scanner/historique">Mes scans</a>
-            <a href="index.php?r=profile">Mon profil</a>
+            <?= navLink('centres', 'Centres') ?>
+            <?= navLink('districts', 'Quartiers') ?>
+            <?= navLink('ranking', 'Classement') ?>
+            <?php if ($role === 'admin'): ?>
+                <?= navLink('admin/dashboard', 'Administration') ?>
+            <?php endif; ?>
+            <?php if ($role === 'visiteur'): ?>
+                <?= navLink('login', 'Connexion') ?>
+                <a class="btn" href="index.php?r=register">Inscription</a>
+            <?php endif; ?>
+        </nav>
+    <?php endif; ?>
+
+    <?php if (currentUser()): ?>
+        <div class="nav-user">
+            <a class="me" href="index.php?r=profile" title="Mon profil"><span class="avatar"><?= e(initials(currentUser()['name'])) ?></span><span class="me-name"><?= e(currentUser()['name']) ?></span></a>
             <form method="post" action="index.php?r=logout" class="inline">
                 <input type="hidden" name="csrf" value="<?= e(csrf()) ?>">
                 <button class="link">Déconnexion</button>
             </form>
-            <span class="me"><span class="avatar"><?= e(initials(currentUser()['name'])) ?></span><span class="me-name"><?= e(currentUser()['name']) ?></span></span>
-        <?php else: ?>
-            <a href="index.php?r=login">Connexion</a>
-            <a class="btn" href="index.php?r=register">Inscription</a>
-        <?php endif; ?>
-    </nav>
+        </div>
+    <?php endif; ?>
 </header>
+
+<div class="layout">
+<?php if ($isAdminPage): ?>
+    <nav id="main-nav" class="sidebar">
+        <?= navLink('admin/dashboard', 'Tableau de bord') ?>
+        <span>Utilisateurs</span>
+        <?= navLink('admin/users', 'Comptes') ?>
+        <?= navLink('admin/citizens', 'Citoyens') ?>
+        <?= navLink('admin/districts', 'Quartiers', 'admin/district') ?>
+        <span>Tri et recyclage</span>
+        <?= navLink('admin/scans', 'Scans', 'admin/scan') ?>
+        <?= navLink('admin/materiaux', 'Matériaux', 'admin/materiau') ?>
+        <?= navLink('admin/centres', 'Centres', 'admin/centre') ?>
+        <span>Signalements</span>
+        <?= navLink('admin/reports', 'Signalements', 'admin/report') ?>
+        <?= navLink('admin/categories', 'Catégories', 'admin/categor') ?>
+        <span>Collectes</span>
+        <?= navLink('admin/collectes', 'Collectes') ?>
+        <?= navLink('admin/vehicules', 'Véhicules') ?>
+        <span>Récompenses</span>
+        <?= navLink('admin/recompenses', 'Catalogue', 'admin/recompense') ?>
+        <?= navLink('admin/echanges', 'Échanges') ?>
+    </nav>
+<?php endif; ?>
 <main>
     <?php if ($message = flash()): ?>
-        <p class="flash"><?= e($message) ?></p>
+        <p class="flash <?= e(flashType()) ?>" role="status"><?= e($message) ?></p>
     <?php endif; ?>

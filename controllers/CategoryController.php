@@ -1,30 +1,29 @@
 <?php
-// Contrôleur Catégories de déchet : page publique (front office) + CRUD (back office, admin)
 require_once __DIR__ . '/../models/Category.php';
 
 class CategoryController
 {
-    // FRONT : le citoyen consulte les catégories (lecture seule)
     public function index(): void
     {
         requireLogin();
-        render('front/category/list', ['title' => 'Waste Categories', 'categories' => Category::all(), 'flash' => flash()]);
+        view('front/categories', ['categories' => Category::all()]);
     }
 
-    // BACK : liste (READ)
     public function adminList(): void
     {
         requireAdmin();
-        render('back/category/list', ['title' => 'Waste Categories', 'categories' => Category::all(), 'flash' => flash()]);
+        view('admin/categories', ['categories' => Category::all()]);
     }
 
-    // BACK : formulaire d'ajout / de modification (CREATE / UPDATE)
     public function adminForm(): void
     {
         requireAdmin();
         $id = (int)($_GET['id'] ?? 0);
         $c = $id > 0 ? Category::find($id) : ['nom' => '', 'couleur' => '#6DB33F', 'icone' => 'recycle', 'description' => ''];
-        if (!$c) { http_response_code(404); exit('Catégorie introuvable.'); }
+        if (!$c) {
+            flash('Catégorie introuvable.', 'error');
+            redirect('admin/categories');
+        }
         $errors = [];
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -34,19 +33,22 @@ class CategoryController
             if (!$errors) {
                 $id > 0 ? Category::update($id, $c) : Category::create($c);
                 flash($id > 0 ? 'Catégorie modifiée.' : 'Catégorie ajoutée.');
-                redirect('admin.categories');
+                redirect('admin/categories');
             }
             http_response_code(422);
         }
-        render('back/category/form', ['title' => $id > 0 ? 'Edit category' : 'New category', 'c' => $c, 'id' => $id, 'errors' => $errors, 'flash' => flash()]);
+        view('admin/category-form', compact('c', 'id', 'errors'));
     }
 
-    // BACK : suppression (DELETE), refusée si la catégorie est utilisée
     public function adminDelete(): void
     {
         requireAdmin();
         checkCsrf();
-        flash(Category::delete((int)($_POST['id'] ?? 0)) ? 'Catégorie supprimée.' : 'Impossible : des signalements utilisent cette catégorie.');
-        redirect('admin.categories');
+        if (Category::delete((int)($_POST['id'] ?? 0))) {
+            flash('Catégorie supprimée.');
+        } else {
+            flash('Impossible : des signalements utilisent cette catégorie.', 'error');
+        }
+        redirect('admin/categories');
     }
 }

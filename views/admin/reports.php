@@ -1,42 +1,46 @@
-<?php
-// View: all reports (Back Office). Variables: $list, $q, $status
-require __DIR__ . '/../layout/header.php';
-?>
-<div class="a-head"><div><h1>Waste Reports</h1><p class="muted">Review citizen reports and move them through the workflow.</p></div></div>
-
-<div class="acard">
-  <div class="acard-h"><h3>All reports</h3>
-    <div class="a-filters">
-      <form class="search sm-s" method="get" action="index.php">
-        <input type="hidden" name="r" value="admin.reports">
-        <?= icon('search', 16) ?><input name="q" aria-label="Search reports" placeholder="Search reports" value="<?= e($q) ?>">
-        <?php if ($status !== 'All'): ?><input type="hidden" name="status" value="<?= e($status) ?>"><?php endif; ?>
-      </form>
-      <div class="fchips" role="group" aria-label="Filter by status">
-        <?php foreach (array_merge(['All'], WasteReport::STATUSES) as $s): ?>
-          <a class="fchip <?= $status === $s ? 'on' : '' ?>" href="<?= url('admin.reports', ['status' => $s, 'q' => $q]) ?>"><?= e($s) ?> <i><?= WasteReport::countBy($s) ?></i></a>
-        <?php endforeach; ?>
-      </div>
+<div class="top">
+    <div>
+        <h1>Signalements</h1>
+        <p class="muted">Examine les signalements des citoyens et assigne un chauffeur.</p>
     </div>
-  </div>
-  <div class="tbl-wrap">
-    <table class="tbl dense">
-      <thead><tr><th>ID</th><th>Category</th><th>Location</th><th>Reported by</th><th>Driver</th><th>Status</th><th></th></tr></thead>
-      <tbody>
-      <?php foreach ($list as $r): ?>
-        <tr>
-          <td><b><?= e($r['id']) ?></b><div class="muted xs"><?= e($r['date']) ?></div></td>
-          <td><?= cat_badge($r, true) ?></td>
-          <td><?= e($r['loc']) ?></td>
-          <td><?= e($r['by']) ?></td>
-          <td><?= $r['driver'] ? e($r['driver']) : '<span class="muted">-</span>' ?></td>
-          <td><?= status_badge($r['status']) ?></td>
-          <td><a class="btn btn-sm btn-ghost" href="<?= url('admin.report', ['id' => $r['id']]) ?>">Details</a></td>
-        </tr>
-      <?php endforeach; ?>
-      <?php if (!$list): ?><tr><td colspan="7" class="muted center pad-s">No reports match this filter.</td></tr><?php endif; ?>
-      </tbody>
-    </table>
-  </div>
 </div>
-<?php require __DIR__ . '/../layout/footer.php'; ?>
+
+<div class="stats">
+    <?php foreach (WasteReport::STATUSES as $key => $label): ?>
+        <div class="stat"><span><?= e($label) ?></span><strong><?= WasteReport::countBy($key) ?></strong></div>
+    <?php endforeach; ?>
+</div>
+
+<section class="card">
+    <form method="get" action="index.php" class="search">
+        <input type="hidden" name="r" value="admin/reports">
+        <input type="text" name="q" value="<?= e($q) ?>" placeholder="Rechercher par numéro, lieu, citoyen ou catégorie">
+        <select name="status">
+            <option value="">Tous les statuts</option>
+            <?php foreach (WasteReport::STATUSES as $key => $label): ?>
+                <option value="<?= e($key) ?>" <?= $status === $key ? 'selected' : '' ?>><?= e($label) ?></option>
+            <?php endforeach; ?>
+        </select>
+        <button class="btn">Filtrer</button>
+    </form>
+
+    <div class="table-wrap">
+        <table>
+            <tr><th>N°</th><th>Catégorie</th><th>Lieu</th><th>Citoyen</th><th>Chauffeur</th><th>Statut</th><th></th></tr>
+            <?php foreach ($list as $r): ?>
+                <tr>
+                    <td><strong><?= e($r['id']) ?></strong><small class="sub"><?= e($r['date']) ?></small></td>
+                    <td><?= categoryBadge($r) ?></td>
+                    <td><?= e($r['loc']) ?></td>
+                    <td><?= e($r['by']) ?></td>
+                    <td><?= e($r['driver'] ?? '—') ?></td>
+                    <td><?= reportBadge($r['status']) ?></td>
+                    <td class="actions"><a href="index.php?r=admin/report&id=<?= e($r['id']) ?>">Voir</a></td>
+                </tr>
+            <?php endforeach; ?>
+            <?php if (empty($list)): ?>
+                <tr><td colspan="7" class="empty">Aucun signalement trouvé.</td></tr>
+            <?php endif; ?>
+        </table>
+    </div>
+</section>

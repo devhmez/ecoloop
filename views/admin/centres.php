@@ -1,6 +1,5 @@
 <?php
 include __DIR__ . '/../centres/_style.php';
-// Titre de colonne cliquable pour trier
 $th = function (string $label, string $key) use ($f, $url): string {
     $dir = ($f['sort'] === $key && $f['dir'] === 'asc') ? 'desc' : 'asc';
     $arrow = $f['sort'] === $key ? ($f['dir'] === 'asc' ? ' ▲' : ' ▼') : '';

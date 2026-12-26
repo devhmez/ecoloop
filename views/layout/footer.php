@@ -1,4 +1,5 @@
 </main>
+</div>
 <footer class="site-footer">
     <div class="footer-inner">
         <span class="logo"><span class="logo-mark">♻</span> EcoLoop</span>
@@ -6,7 +7,7 @@
         <small>© <?= date('Y') ?> EcoLoop</small>
     </div>
 </footer>
-<script src="assets/js/validation.js"></script>
-<script src="assets/js/app.js"></script>
+<script src="assets/js/validation.js?v=<?= filemtime(__DIR__ . '/../../assets/js/validation.js') ?>"></script>
+<script src="assets/js/app.js?v=<?= filemtime(__DIR__ . '/../../assets/js/app.js') ?>"></script>
 </body>
 </html>

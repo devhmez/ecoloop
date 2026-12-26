@@ -24,14 +24,14 @@ class District
 
     public static function withStats(): array
     {
-        return db()->query('SELECT d.id, d.name, d.collection_day, d.recycling_rate,
-                                   COUNT(c.id) AS citizens,
-                                   COALESCE(SUM(c.points), 0) AS points,
-                                   COALESCE(SUM(c.reports), 0) AS reports
+        return db()->query("SELECT d.id, d.name, d.collection_day, d.recycling_rate,
+                                   COUNT(u.id) AS citizens,
+                                   COALESCE(SUM(u.points), 0) AS points,
+                                   (SELECT COUNT(*) FROM signalement s JOIN users x ON x.id = s.user_id WHERE x.district_id = d.id) AS reports
                             FROM districts d
-                            LEFT JOIN citoyens c ON c.district_id = d.id
+                            LEFT JOIN users u ON u.district_id = d.id AND u.role = 'citoyen'
                             GROUP BY d.id, d.name, d.collection_day, d.recycling_rate
-                            ORDER BY d.name')->fetchAll();
+                            ORDER BY d.name")->fetchAll();
     }
 
     public static function create(string $name, string $day, int $rate): void

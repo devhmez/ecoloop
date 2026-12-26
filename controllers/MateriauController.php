@@ -1,10 +1,8 @@
 <?php
-// Contrôleur Materiau : gestion des matériaux dans le back office (CRUD)
 require_once __DIR__ . '/../models/Materiau.php';
 
 class MateriauController
 {
-    // READ : liste des matériaux
     public function index(): void
     {
         requireAdmin();
@@ -12,7 +10,6 @@ class MateriauController
         view('admin/materiaux', compact('materiaux'));
     }
 
-    // CREATE (sans id) ou UPDATE (avec id)
     public function form(): void
     {
         requireAdmin();
@@ -43,7 +40,6 @@ class MateriauController
         view('admin/materiau_form', compact('m', 'id', 'errors'));
     }
 
-    // DELETE : refusé si des scans utilisent ce matériau
     public function delete(): void
     {
         requireAdmin();

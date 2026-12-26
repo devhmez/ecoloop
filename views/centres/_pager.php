@@ -1,4 +1,3 @@
-<?php // Boutons de pagination. Variables : $p (page, pages) et $url (fonction qui construit l'adresse) ?>
 <?php if ($p['pages'] > 1): ?>
     <nav class="pager" aria-label="Pagination">
         <?php if ($p['page'] > 1): ?><a href="<?= e($url(['page' => $p['page'] - 1])) ?>">Précédent</a><?php endif; ?>

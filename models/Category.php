@@ -1,11 +1,9 @@
 <?php
 require_once __DIR__ . '/../config/database.php';
-// Modèle : catégories de déchet (table "1" de la relation 1-N avec signalement). CRUD complet.
 class Category
 {
     const ICONS = ['bottle', 'file', 'glass', 'can', 'leaf', 'laptop', 'recycle'];
 
-    // READ : toutes les catégories, avec le nombre de signalements de chacune
     public static function all(): array
     {
         return db()->query(
@@ -39,21 +37,18 @@ class Category
         return (int)$st->fetchColumn() > 0;
     }
 
-    // CREATE
     public static function create(array $v): void
     {
         db()->prepare('INSERT INTO categorie_dechet (nom, couleur, icone, description) VALUES (?, ?, ?, ?)')
             ->execute([$v['nom'], $v['couleur'], $v['icone'], $v['description']]);
     }
 
-    // UPDATE
     public static function update(int $id, array $v): void
     {
         db()->prepare('UPDATE categorie_dechet SET nom = ?, couleur = ?, icone = ?, description = ? WHERE id = ?')
             ->execute([$v['nom'], $v['couleur'], $v['icone'], $v['description'], $id]);
     }
 
-    // DELETE : refusé si des signalements utilisent encore la catégorie (intégrité de la relation 1-N)
     public static function delete(int $id): bool
     {
         $st = db()->prepare('SELECT COUNT(*) FROM signalement WHERE categorie_id = ?');

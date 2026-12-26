@@ -1,14 +1,13 @@
 <?php
-// Modèle Collecte : toutes les requêtes SQL sur la table collecte (et les règles métier liées aux véhicules)
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../helpers/pickup.php';
 require_once __DIR__ . '/Vehicule.php';
+require_once __DIR__ . '/Points.php';
 
 class Collecte
 {
     private const FROM = 'FROM collecte c LEFT JOIN vehicules v ON v.id_vehicule = c.id_vehicule';
 
-    // Filtres lus dans l'adresse, seulement s'ils sont valides
     public static function filters(array $get): array
     {
         $type = trim($get['type'] ?? '');
@@ -24,7 +23,6 @@ class Collecte
         ];
     }
 
-    // Construit la clause WHERE (requête préparée : aucune valeur n'est collée dans le SQL)
     private static function where(array $f, ?int $userId): array
     {
         $where = [];
@@ -58,7 +56,6 @@ class Collecte
         return [$where ? 'WHERE ' . implode(' AND ', $where) : '', $params];
     }
 
-    // READ : nombre de collectes correspondant aux filtres ($userId : seulement celles d'un citoyen)
     public static function count(array $f, ?int $userId = null): int
     {
         [$clause, $params] = self::where($f, $userId);
@@ -67,7 +64,6 @@ class Collecte
         return (int) $st->fetchColumn();
     }
 
-    // READ : une page de collectes (LIMIT et OFFSET sont des entiers calculés par le serveur)
     public static function search(array $f, int $limit, int $offset, ?int $userId = null): array
     {
         [$clause, $params] = self::where($f, $userId);
@@ -80,7 +76,6 @@ class Collecte
         return $st->fetchAll();
     }
 
-    // READ : une collecte avec les informations de son véhicule et l'auteur de la demande
     public static function findDetailed(int $id): ?array
     {
         $st = db()->prepare(
@@ -101,7 +96,6 @@ class Collecte
         return $st->fetch() ?: null;
     }
 
-    // READ : chiffres du tableau de bord ($userId : seulement les demandes d'un citoyen)
     public static function stats(?int $userId = null): array
     {
         $stats = ['total' => 0, 'En attente' => 0, 'En cours' => 0, 'Terminée' => 0, 'Annulée' => 0];
@@ -114,7 +108,6 @@ class Collecte
         return $stats;
     }
 
-    // READ : prochaines collectes à traiter (en attente ou en cours)
     public static function upcoming(int $limit = 6): array
     {
         $limit = max(1, $limit);
@@ -123,7 +116,6 @@ class Collecte
         )->fetchAll();
     }
 
-    // READ : collectes en attente qui n'ont pas encore de véhicule
     public static function unassigned(int $limit = 5): array
     {
         $limit = max(1, $limit);
@@ -133,7 +125,6 @@ class Collecte
         )->fetchAll();
     }
 
-    // READ : quantité (kg) des collectes terminées, par type de déchet
     public static function quantitiesByType(): array
     {
         return db()->query(
@@ -141,13 +132,10 @@ class Collecte
         )->fetchAll();
     }
 
-    // Contrôle de saisie côté serveur : renvoie [données nettoyées, erreurs par champ]
-    // $futureOnly : pour un citoyen, la date demandée ne peut pas être dans le passé
     public static function clean(array $in, bool $futureOnly = false): array
     {
         $errors = [];
 
-        // Accepte le format du champ datetime-local et le format SQL
         $raw = trim((string) ($in['date_collecte'] ?? ''));
         $date = null;
         foreach (['Y-m-d\TH:i', 'Y-m-d\TH:i:s', 'Y-m-d H:i', 'Y-m-d H:i:s'] as $format) {
@@ -192,8 +180,6 @@ class Collecte
         ], $errors];
     }
 
-    // CREATE : une nouvelle collecte est toujours « En attente » et sans véhicule
-    // $userId : le citoyen qui fait la demande (null si l'administrateur la crée)
     public static function create(array $d, ?int $userId = null): int
     {
         $st = db()->prepare(
@@ -204,7 +190,6 @@ class Collecte
         return (int) db()->lastInsertId();
     }
 
-    // UPDATE : modifie les informations (jamais le statut ni le véhicule)
     public static function update(int $id, array $d): void
     {
         inTransaction(function (PDO $pdo) use ($id, $d) {
@@ -217,7 +202,6 @@ class Collecte
         });
     }
 
-    // DELETE : interdit tant que la collecte est « En cours »
     public static function delete(int $id): void
     {
         inTransaction(function (PDO $pdo) use ($id) {
@@ -229,8 +213,6 @@ class Collecte
         });
     }
 
-    // Affecte un véhicule (ou le retire si $vehicleId est null) à une collecte « En attente »
-    // Un véhicule en maintenance ou déjà en mission est refusé. Retourne le message à afficher.
     public static function assignVehicle(int $id, ?int $vehicleId): string
     {
         return inTransaction(function (PDO $pdo) use ($id, $vehicleId) {
@@ -262,10 +244,6 @@ class Collecte
         });
     }
 
-    // Change le statut d'une collecte et met à jour le véhicule dans la même transaction
-    //  - En cours  : un véhicule disponible est obligatoire, il passe « En mission »
-    //  - Terminée  : le véhicule redevient « Disponible » s'il n'a plus de collecte en cours
-    //  - Annulée   : la collecte est détachée du véhicule, qui est libéré si besoin
     public static function changeStatus(int $id, string $newStatus): string
     {
         return inTransaction(function (PDO $pdo) use ($id, $newStatus) {
@@ -297,12 +275,14 @@ class Collecte
             if ($newStatus === 'Terminée') {
                 $setStatus->execute(['Terminée', $id]);
                 if ($vehicleId !== null) {
-                    Vehicule::releaseIfIdle($pdo, $vehicleId);   // le lien est gardé pour l'historique
+                    Vehicule::releaseIfIdle($pdo, $vehicleId);
+                }
+                if ($c['id_user'] !== null) {
+                    Points::add((int) $c['id_user'], Points::COLLECTE, 'gain', 'Collecte n°' . $id . ' terminée');
                 }
                 return 'Collecte n°' . $id . ' terminée.';
             }
 
-            // Annulée : on détache le véhicule puis on le libère s'il n'est plus utilisé
             $pdo->prepare("UPDATE collecte SET statut = 'Annulée', id_vehicule = NULL WHERE id_collecte = ?")->execute([$id]);
             if ($vehicleId !== null && $c['statut'] === 'En cours') {
                 Vehicule::releaseIfIdle($pdo, $vehicleId);
@@ -311,7 +291,6 @@ class Collecte
         });
     }
 
-    // FRONT : un citoyen annule sa propre demande, tant qu'elle est « En attente »
     public static function cancelByUser(int $id, int $userId): void
     {
         inTransaction(function (PDO $pdo) use ($id, $userId) {
@@ -326,7 +305,6 @@ class Collecte
         });
     }
 
-    // Lit une collecte en la verrouillant jusqu'à la fin de la transaction
     private static function lock(PDO $pdo, int $id): array
     {
         $st = $pdo->prepare('SELECT * FROM collecte WHERE id_collecte = ? FOR UPDATE');

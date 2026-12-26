@@ -1,10 +1,8 @@
 <?php
-// Contrôleur Vehicule : gestion des véhicules (back office)
 require_once __DIR__ . '/../models/Vehicule.php';
 
 class VehiculeController
 {
-    // BACK : liste avec recherche (matricule, modèle) et filtres (type, statut)
     public function index(): void
     {
         requireAdmin();
@@ -14,13 +12,12 @@ class VehiculeController
         view('admin/vehicules/index', compact('vehicules', 'filters', 'stats'));
     }
 
-    // BACK : ajouter (sans id) ou modifier (avec id) un véhicule
     public function form(): void
     {
         requireAdmin();
         $id = (int) ($_GET['id'] ?? 0);
         $values = ['matricule' => '', 'type_vehicule' => '', 'modele' => '', 'capacite' => '', 'statut' => 'Disponible'];
-        $locked = false;   // vrai si le véhicule est en mission : son statut est géré par les collectes
+        $locked = false;
         if ($id > 0) {
             $vehicule = Vehicule::find($id);
             if ($vehicule === null) {
@@ -35,7 +32,7 @@ class VehiculeController
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             checkCsrf();
             if ($locked) {
-                $_POST['statut'] = 'En mission';   // un champ désactivé n'est pas envoyé par le navigateur
+                $_POST['statut'] = 'En mission';
             }
             [$values, $errors] = Vehicule::clean($_POST, $id ?: null);
             if (empty($errors)) {
@@ -55,7 +52,6 @@ class VehiculeController
         view('admin/vehicules/form', compact('id', 'values', 'errors', 'locked'));
     }
 
-    // BACK : bascule Disponible <-> Maintenance (POST uniquement)
     public function status(): void
     {
         requireAdmin();
@@ -68,7 +64,6 @@ class VehiculeController
         redirect('admin/vehicules');
     }
 
-    // BACK : supprimer un véhicule (refusé si une collecte le référence)
     public function delete(): void
     {
         requireAdmin();

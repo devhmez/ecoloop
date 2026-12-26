@@ -1,13 +1,11 @@
 <?php
-// Petites fonctions utilisées partout dans le site
+require_once __DIR__ . '/icons.php';
 
-// Protège un texte avant de l'afficher dans le HTML (contre le XSS)
 function e(?string $text): string
 {
     return htmlspecialchars($text ?? '', ENT_QUOTES, 'UTF-8');
 }
 
-// Initiales d'un nom pour l'avatar : "Sami Ben Ali" -> "SB"
 function initials(string $name): string
 {
     $letters = '';
@@ -17,15 +15,12 @@ function initials(string $name): string
     return $letters;
 }
 
-// Envoie le navigateur vers une autre page du site
 function redirect(string $route): never
 {
     header('Location: index.php?r=' . $route);
     exit;
 }
 
-// Garde un message pour la page suivante, ou le récupère une seule fois
-// $type change la couleur du message : 'ok', 'warn' ou 'error'
 function flash(?string $message = null, string $type = 'ok'): ?string
 {
     if ($message !== null) {
@@ -38,7 +33,6 @@ function flash(?string $message = null, string $type = 'ok'): ?string
     return $message;
 }
 
-// Type du dernier message (à lire juste après flash())
 function flashType(): string
 {
     $type = $_SESSION['flash_type'] ?? 'ok';
@@ -46,7 +40,6 @@ function flashType(): string
     return $type;
 }
 
-// Jeton CSRF : prouve que le formulaire vient bien de notre site
 function csrf(): string
 {
     if (empty($_SESSION['csrf'])) {
@@ -63,7 +56,6 @@ function checkCsrf(): void
     }
 }
 
-// Utilisateur connecté (ou null si personne n'est connecté)
 function currentUser(): ?array
 {
     return $_SESSION['user'] ?? null;
@@ -86,7 +78,15 @@ function requireAdmin(): void
     }
 }
 
-// Affiche une vue entre l'en-tête et le pied de page
+function requireRole(string $role): void
+{
+    requireLogin();
+    if (currentUser()['role'] !== $role) {
+        http_response_code(403);
+        exit('Accès réservé : ' . $role . '.');
+    }
+}
+
 function view(string $file, array $data = []): void
 {
     extract($data);
@@ -98,4 +98,19 @@ function shortName(string $name): string
 {
     $parts = explode(' ', trim($name));
     return count($parts) > 1 ? $parts[0] . ' ' . mb_strtoupper(mb_substr($parts[1], 0, 1)) . '.' : $parts[0];
+}
+
+function navLink(string $route, string $label, string $prefix = ''): string
+{
+    $page = $_GET['r'] ?? '';
+    if ($prefix === '') {
+        $prefix = $route;
+    }
+    $class = str_starts_with($page, $prefix) ? 'active' : '';
+    return '<a class="' . $class . '" href="index.php?r=' . $route . '">' . $label . '</a>';
+}
+
+function formatPoints($number): string
+{
+    return number_format((int) $number, 0, ',', ' ');
 }

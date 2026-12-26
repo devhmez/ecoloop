@@ -1,5 +1,4 @@
 <?php
-// Contrôleur Chauffeur : les signalements assignés au chauffeur connecté
 require_once __DIR__ . '/../models/WasteReport.php';
 
 class DriverController
@@ -8,7 +7,7 @@ class DriverController
     {
         requireRole('chauffeur');
         $u = currentUser();
-        render('driver/reports', ['title' => 'My collections', 'user' => $u, 'list' => WasteReport::forDriver((int)$u['id']), 'flash' => flash()]);
+        view('driver/reports', ['list' => WasteReport::forDriver((int)$u['id'])]);
     }
 
     public function done(): void
@@ -16,7 +15,11 @@ class DriverController
         requireRole('chauffeur');
         checkCsrf();
         $id = (string)($_POST['id'] ?? '');
-        flash(WasteReport::markDone($id, (int)currentUser()['id']) ? "$id marked as collected." : 'Could not update this report.');
+        if (WasteReport::markDone($id, (int)currentUser()['id'])) {
+            flash("Signalement $id marqué comme collecté.");
+        } else {
+            flash('Impossible de modifier ce signalement.', 'error');
+        }
         redirect('driver');
     }
 }

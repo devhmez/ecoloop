@@ -1,11 +1,9 @@
 <?php
-// Contrôleur Scan : le scanner IA (front office) et la liste des scans (back office)
 require_once __DIR__ . '/../models/Materiau.php';
 require_once __DIR__ . '/../models/Scan.php';
 
 class ScanController
 {
-    // FRONT : page du scanner. L'IA tourne dans le navigateur, puis le formulaire envoie ce qu'elle a vu.
     public function scanner(): void
     {
         requireLogin();
@@ -33,7 +31,6 @@ class ScanController
         view('scanner/scan', compact('result', 'materiaux'));
     }
 
-    // FRONT : historique des scans du citoyen connecté
     public function history(): void
     {
         requireLogin();
@@ -41,7 +38,6 @@ class ScanController
         view('scanner/history', compact('scans'));
     }
 
-    // BACK : tous les scans, avec filtre par matériau
     public function index(): void
     {
         requireAdmin();
@@ -51,7 +47,6 @@ class ScanController
         view('admin/scans', compact('scans', 'materiaux', 'filtre'));
     }
 
-    // BACK : corriger un scan quand l'IA s'est trompée de matériau
     public function edit(): void
     {
         requireAdmin();
@@ -81,7 +76,6 @@ class ScanController
         view('admin/scan_form', compact('scan', 'materiaux', 'errors'));
     }
 
-    // BACK : supprimer un scan (ses points sont retirés au citoyen)
     public function delete(): void
     {
         requireAdmin();

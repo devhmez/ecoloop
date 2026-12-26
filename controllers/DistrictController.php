@@ -3,14 +3,12 @@ require_once __DIR__ . '/../models/District.php';
 
 class DistrictController
 {
-    // FRONT : liste publique des quartiers
     public function publicList(): void
     {
         $districts = District::withStats();
         view('front/districts', compact('districts'));
     }
 
-    // BACK : liste
     public function index(): void
     {
         requireAdmin();
@@ -18,7 +16,6 @@ class DistrictController
         view('admin/districts', compact('districts'));
     }
 
-    // BACK : ajouter (sans id) ou modifier (avec id)
     public function form(): void
     {
         requireAdmin();
@@ -48,7 +45,6 @@ class DistrictController
         view('admin/district-form', compact('d', 'id', 'errors'));
     }
 
-    // BACK : supprimer
     public function delete(): void
     {
         requireAdmin();

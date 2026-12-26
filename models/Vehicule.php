@@ -1,11 +1,9 @@
 <?php
-// Modèle Vehicule : toutes les requêtes SQL sur la table vehicules
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../helpers/pickup.php';
 
 class Vehicule
 {
-    // Filtres lus dans l'adresse (?q=...&type=...&statut=...), seulement s'ils sont valides
     public static function filters(array $get): array
     {
         $type = trim($get['type'] ?? '');
@@ -17,9 +15,6 @@ class Vehicule
         ];
     }
 
-    // READ : liste avec recherche (matricule, modèle) et filtres (type, statut)
-    // nb_collectes : toutes les collectes liées (bloque la suppression)
-    // nb_planifiees : collectes « En attente » ; nb_en_cours : collectes « En cours »
     public static function search(array $f): array
     {
         $where = [];
@@ -48,7 +43,6 @@ class Vehicule
         return $st->fetchAll();
     }
 
-    // READ : chiffres du tableau de bord
     public static function stats(): array
     {
         $stats = ['total' => 0, 'Disponible' => 0, 'En mission' => 0, 'Maintenance' => 0];
@@ -59,7 +53,6 @@ class Vehicule
         return $stats;
     }
 
-    // READ : tous les véhicules (liste d'affectation), les disponibles en premier
     public static function allForAssignment(): array
     {
         return db()->query(
@@ -83,7 +76,6 @@ class Vehicule
         return (int) $st->fetchColumn() > 0;
     }
 
-    // Contrôle de saisie côté serveur : renvoie [données nettoyées, erreurs par champ]
     public static function clean(array $in, ?int $ignoreId = null): array
     {
         $errors = [];
@@ -124,7 +116,6 @@ class Vehicule
         ], $errors];
     }
 
-    // CREATE : un nouveau véhicule ne peut pas être « En mission » (statut automatique)
     public static function create(array $d): int
     {
         $statut = $d['statut'] === 'Maintenance' ? 'Maintenance' : 'Disponible';
@@ -132,7 +123,7 @@ class Vehicule
             $st = db()->prepare('INSERT INTO vehicules (matricule, type_vehicule, modele, capacite, statut) VALUES (?, ?, ?, ?, ?)');
             $st->execute([$d['matricule'], $d['type_vehicule'], $d['modele'], $d['capacite'], $statut]);
         } catch (PDOException $ex) {
-            if ($ex->getCode() === '23000') {   // doublon attrapé par l'index UNIQUE
+            if ($ex->getCode() === '23000') {
                 throw new RegleMetierException('Le matricule ' . $d['matricule'] . ' existe déjà.');
             }
             throw $ex;
@@ -140,7 +131,6 @@ class Vehicule
         return (int) db()->lastInsertId();
     }
 
-    // UPDATE : modifie les informations et, si besoin, le statut (dans une seule transaction)
     public static function update(int $id, array $d): string
     {
         return inTransaction(function (PDO $pdo) use ($id, $d) {
@@ -159,7 +149,6 @@ class Vehicule
         });
     }
 
-    // UPDATE : bascule rapide Disponible <-> Maintenance
     public static function changeStatus(int $id, string $newStatus): string
     {
         return inTransaction(function (PDO $pdo) use ($id, $newStatus) {
@@ -173,7 +162,6 @@ class Vehicule
         });
     }
 
-    // DELETE : seulement si aucune collecte ne référence le véhicule
     public static function delete(int $id): string
     {
         return inTransaction(function (PDO $pdo) use ($id) {
@@ -189,7 +177,6 @@ class Vehicule
         });
     }
 
-    // Lit un véhicule en le verrouillant jusqu'à la fin de la transaction
     public static function lock(PDO $pdo, int $id): array
     {
         $st = $pdo->prepare('SELECT * FROM vehicules WHERE id_vehicule = ? FOR UPDATE');
@@ -201,8 +188,6 @@ class Vehicule
         return $v;
     }
 
-    // Remet le véhicule « Disponible » s'il est « En mission » et n'a plus de collecte « En cours »
-    // (ne touche jamais à un véhicule en maintenance)
     public static function releaseIfIdle(PDO $pdo, int $id): void
     {
         $st = $pdo->prepare("SELECT COUNT(*) FROM collecte WHERE id_vehicule = ? AND statut = 'En cours'");
@@ -212,8 +197,6 @@ class Vehicule
         }
     }
 
-    // Applique un changement de statut manuel (Disponible <-> Maintenance).
-    // Retourne le nombre de collectes « En attente » détachées (passage en maintenance).
     private static function applyStatus(PDO $pdo, array $v, string $newStatus): int
     {
         if ($v['statut'] === 'En mission') {
@@ -227,7 +210,6 @@ class Vehicule
         }
         $detached = 0;
         if ($newStatus === 'Maintenance' && $v['statut'] !== 'Maintenance') {
-            // Un véhicule en maintenance ne garde aucune collecte planifiée
             $st = $pdo->prepare("UPDATE collecte SET id_vehicule = NULL WHERE id_vehicule = ? AND statut = 'En attente'");
             $st->execute([$v['id_vehicule']]);
             $detached = $st->rowCount();

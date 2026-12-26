@@ -1,10 +1,8 @@
 <?php
-// Modèle Centre : toutes les requêtes SQL sur les tables centre et centre_categorie
 require_once __DIR__ . '/../config/database.php';
 
 class Centre
 {
-    // Matières acceptées : clé enregistrée en base => libellé affiché
     public const MATERIALS = [
         'plastique'    => 'Plastique',
         'verre'        => 'Verre',
@@ -17,7 +15,6 @@ class Centre
 
     public const SORTS = ['nom', 'ville', 'distance'];
 
-    // Points de départ proposés au citoyen pour trouver le centre le plus proche
     public const POINTS = [
         ['label' => 'Tunis centre-ville', 'lat' => 36.8065, 'lng' => 10.1815],
         ['label' => 'Ariana', 'lat' => 36.866, 'lng' => 10.165],
@@ -27,7 +24,6 @@ class Centre
         ['label' => 'Ben Arous', 'lat' => 36.753, 'lng' => 10.219],
     ];
 
-    // Distance en km entre deux points GPS (formule de Haversine)
     public static function haversine(float $lat1, float $lng1, float $lat2, float $lng2): float
     {
         $r = 6371;
@@ -37,7 +33,6 @@ class Centre
         return 2 * $r * asin(sqrt($a));
     }
 
-    // READ : liste filtrée (recherche, matière, statut) puis triée. $f vient du contrôleur.
     public static function search(array $f): array
     {
         $sql = 'SELECT c.*, GROUP_CONCAT(cc.categorie ORDER BY cc.categorie) AS cats
@@ -79,7 +74,6 @@ class Centre
         return $rows;
     }
 
-    // Découpe une liste en pages
     public static function paginate(array $rows, int $page, int $perPage): array
     {
         $total = count($rows);
@@ -93,7 +87,6 @@ class Centre
         ];
     }
 
-    // READ : un centre grâce à son id (avec ses matières)
     public static function find(int $id): ?array
     {
         $st = db()->prepare('SELECT * FROM centre WHERE id = ?');
@@ -108,7 +101,6 @@ class Centre
         return $c;
     }
 
-    // CREATE : ajoute un centre et ses matières (en une seule transaction)
     public static function create(array $d): int
     {
         $pdo = db();
@@ -128,7 +120,6 @@ class Centre
         }
     }
 
-    // UPDATE : modifie un centre et ses matières
     public static function update(int $id, array $d): void
     {
         $pdo = db();
@@ -146,7 +137,6 @@ class Centre
         }
     }
 
-    // DELETE : supprime un centre (ses matières partent avec lui grâce à ON DELETE CASCADE)
     public static function delete(int $id): void
     {
         $st = db()->prepare('DELETE FROM centre WHERE id = ?');
@@ -163,7 +153,6 @@ class Centre
         }
     }
 
-    // Contrôle de saisie côté serveur
     public static function validate(array $d, ?int $ignoreId = null): array
     {
         $errors = [];

@@ -1,21 +1,18 @@
 <?php
-// Contrôleur Centre : centres de recyclage (front office : citoyens, back office : admin)
 require_once __DIR__ . '/../models/Centre.php';
 
 class CentreController
 {
-    // FRONT : liste publique des centres actifs, avec filtre par matière et centre le plus proche
     public function index(): void
     {
         $f = $this->filters();
-        $f['status'] = 'actif'; // les citoyens ne voient que les centres actifs
+        $f['status'] = 'actif';
         $rows = Centre::search($f);
         $p = Centre::paginate($rows, $f['page'], 6);
         $url = fn(array $over = []): string => $this->url('centres', $f, $over);
         view('centres/index', ['f' => $f, 'p' => $p, 'url' => $url, 'points' => Centre::POINTS]);
     }
 
-    // BACK : liste des centres (recherche, filtres, tri, pagination)
     public function adminIndex(): void
     {
         requireAdmin();
@@ -27,7 +24,6 @@ class CentreController
         view('admin/centres', ['f' => $f, 'p' => $p, 'url' => $url, 'exportUrl' => $exportUrl]);
     }
 
-    // BACK : ajouter (sans id) ou modifier (avec id) un centre
     public function adminForm(): void
     {
         requireAdmin();
@@ -70,7 +66,6 @@ class CentreController
         view('admin/centre-form', compact('c', 'id', 'errors'));
     }
 
-    // BACK : supprimer un centre (formulaire POST avec jeton CSRF)
     public function adminDelete(): void
     {
         requireAdmin();
@@ -85,7 +80,6 @@ class CentreController
         redirect('admin/centres');
     }
 
-    // BACK : export CSV de la liste filtrée (s'ouvre dans Excel)
     public function adminExport(): void
     {
         requireAdmin();
@@ -93,7 +87,7 @@ class CentreController
         header('Content-Type: text/csv; charset=utf-8');
         header('Content-Disposition: attachment; filename="centres-recyclage.csv"');
         $out = fopen('php://output', 'w');
-        fwrite($out, "\xEF\xBB\xBF"); // BOM pour qu'Excel lise bien les accents
+        fwrite($out, "\xEF\xBB\xBF");
         fputcsv($out, ['ID', 'Nom', 'Adresse', 'Ville', 'Matières', 'Horaires', 'Téléphone', 'Statut', 'Latitude', 'Longitude'], ';', '"', '\\');
         foreach ($rows as $r) {
             $matieres = implode(', ', array_map(fn($k) => Centre::MATERIALS[$k] ?? $k, $r['materials']));
@@ -106,7 +100,6 @@ class CentreController
         exit;
     }
 
-    // Lit et nettoie les paramètres de l'URL : recherche, matière, statut, tri, page, position
     private function filters(): array
     {
         $get = fn(string $k): string => is_string($_GET[$k] ?? null) ? $_GET[$k] : '';
@@ -131,7 +124,6 @@ class CentreController
         ];
     }
 
-    // Construit une adresse comme index.php?r=centres&cat=verre&page=2 (valeurs vides ignorées)
     private function url(string $route, array $f, array $over = []): string
     {
         $keep = array_intersect_key($f, array_flip(['q', 'cat', 'status', 'sort', 'dir', 'page', 'lat', 'lng']));
@@ -143,7 +135,6 @@ class CentreController
         return 'index.php?' . http_build_query($params);
     }
 
-    // Empêche une cellule Excel de commencer par = + - @ (injection de formule)
     private function csvSafe(string $v): string
     {
         return preg_match('/^[=+\-@]/', $v) ? "'" . $v : $v;
