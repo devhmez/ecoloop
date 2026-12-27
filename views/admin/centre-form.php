@@ -82,14 +82,12 @@
     var latIn = form.elements['latitude'];
     var lngIn = form.elements['longitude'];
 
-    // ---------- Contrôle JS : au moins une matière (PHP le revérifie aussi) ----------
     form.addEventListener('submit', function (event) {
         var any = form.querySelectorAll('input[name="materials[]"]:checked').length > 0;
         document.getElementById('materialsError').textContent = any ? '' : 'Choisis au moins une matière acceptée.';
         if (!any) event.preventDefault();
     });
 
-    // ---------- Carte pour choisir la position ----------
     var el = document.getElementById('picker');
     if (typeof L === 'undefined') {
         el.innerHTML = '<p class="map-msg">La carte n’a pas pu être chargée (connexion Internet nécessaire). Tu peux saisir la latitude et la longitude à la main.</p>';
@@ -111,7 +109,6 @@
     }).addTo(map);
 
     var marker = null;
-    // Place (ou déplace) le marqueur
     function put(la, ln) {
         if (!marker) {
             marker = L.marker([la, ln], { draggable: true }).addTo(map);
@@ -123,7 +120,6 @@
             marker.setLatLng([la, ln]);
         }
     }
-    // Écrit les coordonnées dans les deux champs et efface leurs erreurs
     function fill(la, ln) {
         latIn.value = la.toFixed(6);
         lngIn.value = ln.toFixed(6);
@@ -140,7 +136,6 @@
         fill(event.latlng.lat, event.latlng.lng);
     });
 
-    // Si on tape les coordonnées à la main, le marqueur suit
     [latIn, lngIn].forEach(function (field) {
         field.addEventListener('change', function () {
             var la = num(latIn.value), ln = num(lngIn.value);

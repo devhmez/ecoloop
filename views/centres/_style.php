@@ -1,4 +1,3 @@
-<?php // Petit style propre au module Centres (pour ne pas toucher au style.css de l'équipe) ?>
 <style>
     .grid-centres { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; margin-top: 20px; }
     .centre { background: #fff; border-radius: 18px; padding: 22px; box-shadow: 0 8px 30px rgba(12, 59, 43, .06); }

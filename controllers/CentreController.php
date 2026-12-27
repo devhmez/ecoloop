@@ -12,7 +12,6 @@ class CentreController
         $p = Centre::paginate($rows, $f['page'], 6);
         $url = fn(array $over = []): string => $this->url('centres', $f, $over);
 
-        // Données envoyées au JavaScript pour dessiner la carte : TOUS les centres filtrés (pas seulement la page)
         $mapData = [
             'position' => $f['lat'] !== null ? ['lat' => $f['lat'], 'lng' => $f['lng']] : null,
             'rayon'    => $f['rayon'],
@@ -61,7 +60,6 @@ class CentreController
                 redirect('admin/centres');
             }
         }
-        // Liste officielle des types de déchets (table d'Emer)
         $categories = Category::all();
         $errors = [];
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -140,7 +138,6 @@ class CentreController
         if ($sort === 'distance' && $lat === null) {
             $sort = 'nom';
         }
-        // Rayon (km) : valable seulement si on connaît la position et si la valeur est dans la liste autorisée
         $rayon = (int) $get('rayon');
         $rayon = ($lat !== null && in_array($rayon, Centre::RADII, true)) ? $rayon : null;
 

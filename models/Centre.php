@@ -7,7 +7,6 @@ class Centre
 {
     public const SORTS = ['nom', 'ville', 'distance'];
 
-    // Rayons proposés pour le filtre « distance maximale » (en km)
     public const RADII = [5, 10, 20, 50];
 
     public const POINTS = [
@@ -58,7 +57,6 @@ class Centre
         }
         unset($r);
 
-        // Filtre « distance maximale » : on garde les centres situés dans le rayon choisi
         if ($hasPos && $f['rayon'] !== null) {
             $rows = array_values(array_filter($rows, fn(array $r): bool => $r['distance'] <= $f['rayon']));
         }
@@ -76,7 +74,6 @@ class Centre
         return $rows;
     }
 
-    // Jointure avec la table d'Emer : [id du centre => ses catégories (id, nom, couleur, icone)]
     private static function categoriesParCentre(): array
     {
         $rows = db()->query(
@@ -92,7 +89,6 @@ class Centre
         return $out;
     }
 
-    // READ : liste des villes qui ont au moins un centre (pour le menu déroulant « Ville »)
     public static function cities(bool $onlyActive = true): array
     {
         $sql = 'SELECT DISTINCT ville FROM centre' . ($onlyActive ? ' WHERE actif = 1' : '') . ' ORDER BY ville';

@@ -17,7 +17,6 @@
         <?php endif; ?>
         <input type="text" name="q" value="<?= e($f['q']) ?>" placeholder="Rechercher par nom, ville ou adresse">
 
-        <!-- Filtre par ville -->
         <select name="ville" aria-label="Ville">
             <option value="">Toutes les villes</option>
             <?php foreach ($cities as $city): ?>
@@ -25,7 +24,6 @@
             <?php endforeach; ?>
         </select>
 
-        <!-- Filtre par distance maximale (actif seulement si on connaît la position) -->
         <select name="rayon" aria-label="Distance maximale" <?= $f['lat'] === null ? 'disabled title="Choisis d\'abord une position"' : '' ?>>
             <option value=""><?= $f['lat'] === null ? 'Distance (choisis une position)' : 'Toutes distances' ?></option>
             <?php foreach ($radii as $km): ?>
@@ -66,7 +64,6 @@
     </div>
 </section>
 
-<!-- Carte interactive (Leaflet + OpenStreetMap) -->
 <div id="map" role="region" aria-label="Carte des centres de recyclage"></div>
 <script type="application/json" id="centres-data"><?= json_encode($mapData, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
 
@@ -99,7 +96,6 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (function () {
-    // ---------- 1) Boutons « position » : on recharge la page avec lat/lng dans l'adresse ----------
     var box = document.getElementById('nearBox');
     var msg = document.getElementById('nearMsg');
     function go(lat, lng) {
@@ -127,7 +123,6 @@
         go(v[0], v[1]);
     });
 
-    // ---------- 2) La carte ----------
     var mapEl = document.getElementById('map');
     if (typeof L === 'undefined') {
         mapEl.innerHTML = '<p class="map-msg">La carte n’a pas pu être chargée (connexion Internet nécessaire). La liste ci-dessous reste utilisable.</p>';
@@ -140,7 +135,6 @@
         attribution: '&copy; contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(map);
 
-    // Contenu de la fenêtre qui s'ouvre au clic sur un marqueur (textContent : pas de risque XSS)
     function popup(c) {
         var box = document.createElement('div');
         var title = document.createElement('strong');
@@ -166,7 +160,6 @@
         points.push([c.lat, c.lng]);
     });
 
-    // Ta position (+ le cercle du rayon choisi)
     if (data.position) {
         var me = [data.position.lat, data.position.lng];
         L.circleMarker(me, { radius: 9, color: '#0c3b2b', fillColor: '#c8f169', fillOpacity: 1, weight: 3 })
@@ -174,7 +167,6 @@
         points.push(me);
         if (data.rayon) {
             L.circle(me, { radius: data.rayon * 1000, color: '#12855a', weight: 2, fillOpacity: 0.06 }).addTo(map);
-            // On cadre la carte sur le cercle (carré de côté 2 x rayon autour de ta position)
             map.fitBounds(L.latLng(me).toBounds(data.rayon * 2000), { padding: [20, 20] });
             points = null;
         }
@@ -182,10 +174,9 @@
     if (points && points.length) {
         map.fitBounds(points, { padding: [40, 40], maxZoom: 15 });
     } else if (points) {
-        map.setView([36.82, 10.2], 11); // Grand Tunis par défaut
+        map.setView([36.82, 10.2], 11);
     }
 
-    // Bouton « Voir sur la carte » d'une fiche : on remonte à la carte et on ouvre la fenêtre
     document.querySelectorAll('.btn-map').forEach(function (btn) {
         btn.addEventListener('click', function () {
             var m = markers[btn.dataset.id];
