@@ -1,4 +1,5 @@
 <?php
+
 require_once __DIR__ . '/../models/Centre.php';
 
 class CentreController
@@ -10,7 +11,30 @@ class CentreController
         $rows = Centre::search($f);
         $p = Centre::paginate($rows, $f['page'], 6);
         $url = fn(array $over = []): string => $this->url('centres', $f, $over);
-        view('centres/index', ['f' => $f, 'p' => $p, 'url' => $url, 'points' => Centre::POINTS]);
+
+        // Données envoyées au JavaScript pour dessiner la carte : TOUS les centres filtrés (pas seulement la page)
+        $mapData = [
+            'position' => $f['lat'] !== null ? ['lat' => $f['lat'], 'lng' => $f['lng']] : null,
+            'rayon'    => $f['rayon'],
+            'centres'  => array_map(fn(array $r): array => [
+                'id'        => (int) $r['id'],
+                'nom'       => $r['nom'],
+                'adresse'   => $r['adresse'],
+                'ville'     => $r['ville'],
+                'horaires'  => $r['horaires'],
+                'telephone' => $r['telephone'] ?? '',
+                'lat'       => (float) $r['latitude'],
+                'lng'       => (float) $r['longitude'],
+                'matieres'  => array_column($r['materials'], 'nom'),
+                'distance'  => $r['distance'] === null ? null : round($r['distance'], 1),
+            ], $rows),
+        ];
+
+        view('centres/index', [
+            'f' => $f, 'p' => $p, 'url' => $url, 'points' => Centre::POINTS,
+            'cities' => Centre::cities(), 'radii' => Centre::RADII, 'mapData' => $mapData,
+            'categories' => Category::all(),
+        ]);
     }
 
     public function adminIndex(): void
@@ -21,7 +45,7 @@ class CentreController
         $p = Centre::paginate($rows, $f['page'], 5);
         $url = fn(array $over = []): string => $this->url('admin/centres', $f, $over);
         $exportUrl = $this->url('admin/centres-export', $f, ['page' => null]);
-        view('admin/centres', ['f' => $f, 'p' => $p, 'url' => $url, 'exportUrl' => $exportUrl]);
+        view('admin/centres', ['f' => $f, 'p' => $p, 'url' => $url, 'exportUrl' => $exportUrl, 'categories' => Category::all()]);
     }
 
     public function adminForm(): void
@@ -37,9 +61,13 @@ class CentreController
                 redirect('admin/centres');
             }
         }
+        // Liste officielle des types de déchets (table d'Emer)
+        $categories = Category::all();
         $errors = [];
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             checkCsrf();
+            $connues = array_map('intval', array_column($categories, 'id'));
+            $cochees = array_map('intval', array_filter((array) ($_POST['materials'] ?? []), 'is_numeric'));
             $c = [
                 'nom'       => trim($_POST['nom'] ?? ''),
                 'adresse'   => trim($_POST['adresse'] ?? ''),
@@ -48,7 +76,7 @@ class CentreController
                 'telephone' => trim($_POST['telephone'] ?? ''),
                 'latitude'  => str_replace(',', '.', trim($_POST['latitude'] ?? '')),
                 'longitude' => str_replace(',', '.', trim($_POST['longitude'] ?? '')),
-                'materials' => array_values(array_intersect(array_keys(Centre::MATERIALS), (array) ($_POST['materials'] ?? []))),
+                'materials' => array_values(array_intersect($connues, $cochees)),
                 'actif'     => isset($_POST['actif']) ? 1 : 0,
             ];
             $errors = Centre::validate($c, $id ?: null);
@@ -63,7 +91,7 @@ class CentreController
                 redirect('admin/centres');
             }
         }
-        view('admin/centre-form', compact('c', 'id', 'errors'));
+        view('admin/centre-form', compact('c', 'id', 'errors', 'categories'));
     }
 
     public function adminDelete(): void
@@ -90,7 +118,7 @@ class CentreController
         fwrite($out, "\xEF\xBB\xBF");
         fputcsv($out, ['ID', 'Nom', 'Adresse', 'Ville', 'Matières', 'Horaires', 'Téléphone', 'Statut', 'Latitude', 'Longitude'], ';', '"', '\\');
         foreach ($rows as $r) {
-            $matieres = implode(', ', array_map(fn($k) => Centre::MATERIALS[$k] ?? $k, $r['materials']));
+            $matieres = $this->csvSafe(implode(', ', array_column($r['materials'], 'nom')));
             fputcsv($out, [
                 $r['id'], $this->csvSafe($r['nom']), $this->csvSafe($r['adresse']), $this->csvSafe($r['ville']), $matieres,
                 $this->csvSafe($r['horaires']), $r['telephone'] ?? '', $r['actif'] ? 'Actif' : 'Inactif', $r['latitude'], $r['longitude'],
@@ -112,9 +140,15 @@ class CentreController
         if ($sort === 'distance' && $lat === null) {
             $sort = 'nom';
         }
+        // Rayon (km) : valable seulement si on connaît la position et si la valeur est dans la liste autorisée
+        $rayon = (int) $get('rayon');
+        $rayon = ($lat !== null && in_array($rayon, Centre::RADII, true)) ? $rayon : null;
+
         return [
             'q'      => mb_substr(trim($get('q')), 0, 80),
-            'cat'    => isset(Centre::MATERIALS[$get('cat')]) ? $get('cat') : '',
+            'ville'  => mb_substr(trim($get('ville')), 0, 80),
+            'rayon'  => $rayon,
+            'cat'    => Category::find((int) $get('cat')) ? (string) (int) $get('cat') : '',
             'status' => in_array($get('status'), ['actif', 'inactif'], true) ? $get('status') : '',
             'sort'   => $sort,
             'dir'    => $get('dir') === 'desc' ? 'desc' : 'asc',
@@ -126,7 +160,7 @@ class CentreController
 
     private function url(string $route, array $f, array $over = []): string
     {
-        $keep = array_intersect_key($f, array_flip(['q', 'cat', 'status', 'sort', 'dir', 'page', 'lat', 'lng']));
+        $keep = array_intersect_key($f, array_flip(['q', 'cat', 'ville', 'rayon', 'status', 'sort', 'dir', 'page', 'lat', 'lng']));
         $params = array_merge(['r' => $route], $keep, $over);
         $params = array_filter($params, fn($v) => $v !== '' && $v !== null);
         if (isset($params['page']) && (int) $params['page'] === 1) {

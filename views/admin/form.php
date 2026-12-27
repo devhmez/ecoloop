@@ -1,7 +1,7 @@
 <section class="card narrow">
     <h1><?= $id > 0 ? 'Modifier un utilisateur' : 'Ajouter un utilisateur' ?></h1>
     <p class="muted"><?= $id > 0 ? 'Change le nom, l\'email, le rôle ou le quartier.' : 'Crée un compte citoyen, chauffeur ou administrateur.' ?></p>
-    <form method="post" action="index.php?r=admin/form&id=<?= $id ?>" novalidate>
+    <form method="post" action="index.php?r=admin/form&amp;id=<?= $id ?>" novalidate>
         <input type="hidden" name="csrf" value="<?= e(csrf()) ?>">
 
         <label>Nom complet

@@ -1,19 +1,14 @@
 <?php
+
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/Category.php';
 
 class Centre
 {
-    public const MATERIALS = [
-        'plastique'    => 'Plastique',
-        'verre'        => 'Verre',
-        'papier'       => 'Papier & carton',
-        'metal'        => 'Métal',
-        'organique'    => 'Organique',
-        'electronique' => 'Électronique',
-        'encombrants'  => 'Encombrants',
-    ];
-
     public const SORTS = ['nom', 'ville', 'distance'];
+
+    // Rayons proposés pour le filtre « distance maximale » (en km)
+    public const RADII = [5, 10, 20, 50];
 
     public const POINTS = [
         ['label' => 'Tunis centre-ville', 'lat' => 36.8065, 'lng' => 10.1815],
@@ -35,31 +30,38 @@ class Centre
 
     public static function search(array $f): array
     {
-        $sql = 'SELECT c.*, GROUP_CONCAT(cc.categorie ORDER BY cc.categorie) AS cats
-                FROM centre c
-                LEFT JOIN centre_categorie cc ON cc.centre_id = c.id
+        $sql = 'SELECT c.* FROM centre c
                 WHERE (c.nom LIKE ? OR c.ville LIKE ? OR c.adresse LIKE ?)';
         $like = '%' . $f['q'] . '%';
         $params = [$like, $like, $like];
         if ($f['cat'] !== '') {
-            $sql .= ' AND EXISTS (SELECT 1 FROM centre_categorie x WHERE x.centre_id = c.id AND x.categorie = ?)';
-            $params[] = $f['cat'];
+            $sql .= ' AND EXISTS (SELECT 1 FROM centre_categorie x WHERE x.centre_id = c.id AND x.categorie_id = ?)';
+            $params[] = (int) $f['cat'];
+        }
+        if ($f['ville'] !== '') {
+            $sql .= ' AND c.ville = ?';
+            $params[] = $f['ville'];
         }
         if ($f['status'] === 'actif' || $f['status'] === 'inactif') {
             $sql .= ' AND c.actif = ?';
             $params[] = $f['status'] === 'actif' ? 1 : 0;
         }
-        $sql .= ' GROUP BY c.id';
         $st = db()->prepare($sql);
         $st->execute($params);
         $rows = $st->fetchAll();
 
+        $categories = self::categoriesParCentre();
         $hasPos = $f['lat'] !== null && $f['lng'] !== null;
         foreach ($rows as &$r) {
-            $r['materials'] = $r['cats'] === null ? [] : explode(',', $r['cats']);
+            $r['materials'] = $categories[(int) $r['id']] ?? [];
             $r['distance'] = $hasPos ? self::haversine($f['lat'], $f['lng'], (float) $r['latitude'], (float) $r['longitude']) : null;
         }
         unset($r);
+
+        // Filtre « distance maximale » : on garde les centres situés dans le rayon choisi
+        if ($hasPos && $f['rayon'] !== null) {
+            $rows = array_values(array_filter($rows, fn(array $r): bool => $r['distance'] <= $f['rayon']));
+        }
 
         $sort = in_array($f['sort'], self::SORTS, true) ? $f['sort'] : 'nom';
         if ($sort === 'distance' && !$hasPos) {
@@ -72,6 +74,29 @@ class Centre
             return $dir * ($x <=> $y);
         });
         return $rows;
+    }
+
+    // Jointure avec la table d'Emer : [id du centre => ses catégories (id, nom, couleur, icone)]
+    private static function categoriesParCentre(): array
+    {
+        $rows = db()->query(
+            'SELECT cc.centre_id, c.id, c.nom, c.couleur, c.icone
+             FROM centre_categorie cc
+             JOIN categorie_dechet c ON c.id = cc.categorie_id
+             ORDER BY c.nom'
+        )->fetchAll();
+        $out = [];
+        foreach ($rows as $r) {
+            $out[(int) $r['centre_id']][] = $r;
+        }
+        return $out;
+    }
+
+    // READ : liste des villes qui ont au moins un centre (pour le menu déroulant « Ville »)
+    public static function cities(bool $onlyActive = true): array
+    {
+        $sql = 'SELECT DISTINCT ville FROM centre' . ($onlyActive ? ' WHERE actif = 1' : '') . ' ORDER BY ville';
+        return db()->query($sql)->fetchAll(PDO::FETCH_COLUMN);
     }
 
     public static function paginate(array $rows, int $page, int $perPage): array
@@ -95,9 +120,9 @@ class Centre
         if (!$c) {
             return null;
         }
-        $m = db()->prepare('SELECT categorie FROM centre_categorie WHERE centre_id = ?');
+        $m = db()->prepare('SELECT categorie_id FROM centre_categorie WHERE centre_id = ?');
         $m->execute([$id]);
-        $c['materials'] = $m->fetchAll(PDO::FETCH_COLUMN);
+        $c['materials'] = array_map('intval', $m->fetchAll(PDO::FETCH_COLUMN));
         return $c;
     }
 
@@ -147,7 +172,7 @@ class Centre
     {
         $pdo = db();
         $pdo->prepare('DELETE FROM centre_categorie WHERE centre_id = ?')->execute([$id]);
-        $ins = $pdo->prepare('INSERT INTO centre_categorie (centre_id, categorie) VALUES (?, ?)');
+        $ins = $pdo->prepare('INSERT INTO centre_categorie (centre_id, categorie_id) VALUES (?, ?)');
         foreach ($materials as $m) {
             $ins->execute([$id, $m]);
         }

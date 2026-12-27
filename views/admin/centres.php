@@ -1,5 +1,6 @@
 <?php
 include __DIR__ . '/../centres/_style.php';
+// Titre de colonne cliquable pour trier
 $th = function (string $label, string $key) use ($f, $url): string {
     $dir = ($f['sort'] === $key && $f['dir'] === 'asc') ? 'desc' : 'asc';
     $arrow = $f['sort'] === $key ? ($f['dir'] === 'asc' ? ' ▲' : ' ▼') : '';
@@ -23,8 +24,8 @@ $th = function (string $label, string $key) use ($f, $url): string {
         <input type="text" name="q" value="<?= e($f['q']) ?>" placeholder="Rechercher par nom, ville ou adresse">
         <select name="cat" aria-label="Matière">
             <option value="">Toutes les matières</option>
-            <?php foreach (Centre::MATERIALS as $key => $label): ?>
-                <option value="<?= e($key) ?>" <?= $f['cat'] === $key ? 'selected' : '' ?>><?= e($label) ?></option>
+            <?php foreach ($categories as $cat): ?>
+                <option value="<?= (int) $cat['id'] ?>" <?= $f['cat'] === (string) $cat['id'] ? 'selected' : '' ?>><?= e($cat['nom']) ?></option>
             <?php endforeach; ?>
         </select>
         <select name="status" aria-label="Statut">
@@ -49,7 +50,7 @@ $th = function (string $label, string $key) use ($f, $url): string {
                     <td><?= e($c['nom']) ?><br><small class="muted"><?= e($c['horaires']) ?></small></td>
                     <td><?= e($c['ville']) ?></td>
                     <td><div class="chips" style="margin:0">
-                        <?php foreach ($c['materials'] as $m): ?><span class="chip"><?= e(Centre::MATERIALS[$m] ?? $m) ?></span><?php endforeach; ?>
+                        <?php foreach ($c['materials'] as $m): ?><span class="cat" style="--c: <?= e($m['couleur']) ?>"><?= icon($m['icone'], 16) ?> <?= e($m['nom']) ?></span><?php endforeach; ?>
                     </div></td>
                     <td><span class="badge <?= $c['actif'] ? 'actif' : 'inactif' ?>"><?= $c['actif'] ? 'Actif' : 'Inactif' ?></span></td>
                     <td class="actions">
