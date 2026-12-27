@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../models/Materiau.php';
 require_once __DIR__ . '/../models/Scan.php';
+require_once __DIR__ . '/../models/Centre.php';
 
 class ScanController
 {
@@ -28,7 +29,8 @@ class ScanController
         $result = $_SESSION['scan_result'] ?? null;
         unset($_SESSION['scan_result']);
         $materiaux = Materiau::all();
-        view('scanner/scan', compact('result', 'materiaux'));
+        $categorieId = !empty($result['found']) ? Centre::categoriePourMateriau($result['materiau']['nom']) : null;
+        view('scanner/scan', compact('result', 'materiaux', 'categorieId'));
     }
 
     public function history(): void

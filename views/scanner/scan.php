@@ -41,6 +41,9 @@
                 <p>Objet reconnu : <strong><?= e($result['objet']) ?></strong> (<?= (int) $result['confiance'] ?> % de confiance)</p>
                 <p class="gain">+<?= (int) $result['materiau']['points'] ?> EcoPoints</p>
                 <p class="muted"><?= e($result['materiau']['conseil']) ?></p>
+                <?php if ($categorieId): ?>
+                    <a class="btn" href="index.php?r=centres&amp;cat=<?= $categorieId ?>">📍 Voir les centres qui acceptent cette matière</a>
+                <?php endif; ?>
             </div>
         <?php elseif ($result): ?>
             <div class="card result">

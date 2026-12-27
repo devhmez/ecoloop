@@ -95,6 +95,18 @@ class Centre
         return db()->query($sql)->fetchAll(PDO::FETCH_COLUMN);
     }
 
+        // Lien avec le scanner : trouve la catégorie d'Emer qui correspond à un matériau de Hamza
+    // « Plastique » => Plastique, « Papier et carton » => Papier
+    public static function categoriePourMateriau(string $nom): ?int
+    {
+        foreach (Category::all() as $cat) {
+            if (preg_match('/^' . preg_quote($cat['nom'], '/') . '\b/iu', $nom)) {
+                return (int) $cat['id'];
+            }
+        }
+        return null;
+    }
+
     public static function paginate(array $rows, int $page, int $perPage): array
     {
         $total = count($rows);
