@@ -37,7 +37,7 @@ INSERT INTO users (name, email, password, role) VALUES
 ('Admin EcoLoop', 'admin@ecoloop.tn', '$2y$12$6y4xCyCXuh/9Xbi7wyF6YuEiCju4ibKW5MYY0Tfdqgj3KzwR7diWW', 'admin');
 
 INSERT INTO users (name, email, password, role, status, district_id, points, created_at) VALUES
-('Sami Ben Ali',    'sami@ecoloop.tn',   '$2y$12$RxQRvWU3ZffmsHkz1xl.8OSeyMz7wF.cnscEE1HdWbG95RftcUVXm', 'citoyen', 'actif',     1, 120, '2026-01-05 10:00:00'),
+('Sami Ben Ali',    'sami@ecoloop.tn',   '$2y$12$RxQRvWU3ZffmsHkz1xl.8OSeyMz7wF.cnscEE1HdWbG95RftcUVXm', 'citoyen', 'actif',     1, 320, '2026-01-05 10:00:00'),
 ('Lina Trabelsi',   'lina@ecoloop.tn',   '$2y$12$RxQRvWU3ZffmsHkz1xl.8OSeyMz7wF.cnscEE1HdWbG95RftcUVXm', 'citoyen', 'actif',     5,  45, '2026-01-12 10:00:00'),
 ('Amira Ben Salah', 'amira@ecoloop.tn',  '$2y$12$RxQRvWU3ZffmsHkz1xl.8OSeyMz7wF.cnscEE1HdWbG95RftcUVXm', 'citoyen', 'actif',     1, 850, '2026-02-10 10:00:00'),
 ('Sana Khelifi',    'sana@ecoloop.tn',   '$2y$12$RxQRvWU3ZffmsHkz1xl.8OSeyMz7wF.cnscEE1HdWbG95RftcUVXm', 'citoyen', 'actif',     6, 1240, '2026-01-20 10:00:00'),
