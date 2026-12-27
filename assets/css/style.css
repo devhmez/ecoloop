@@ -272,6 +272,10 @@ label.btn { margin: 0; text-align: center; }
 .district h2, .district p { margin: 0; }
 .district h2 { color: var(--green-dark); }
 .district .bar { margin: 0; }
+.district .btn { text-align: center; }
+.stars { color: #b7791f; white-space: nowrap; }
+.review { padding: 12px 0; border-top: 1px solid var(--line); }
+.review p { margin: 4px 0 0; }
 .mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .mini-stats div { background: var(--bg); border-radius: 10px; padding: 10px; }
 .mini-stats span { display: block; color: var(--muted); font-size: .75rem; font-weight: 600; }
@@ -314,6 +318,10 @@ label.cat { cursor: pointer; }
 @media (max-width: 960px) {
     .stats { grid-template-columns: 1fr 1fr; }
     .two-cols { grid-template-columns: 1fr; }
+}
+@media (min-width: 1041px) and (max-width: 1270px) {
+    .nav nav a { padding: 8px 7px; }
+    .nav .me-name { display: none; }
 }
 @media (max-width: 1040px) {
     .burger { display: inline-grid; place-items: center; }

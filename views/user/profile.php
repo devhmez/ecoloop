@@ -24,5 +24,8 @@
 
         <button class="btn">Enregistrer</button>
         <a class="btn btn-light" href="index.php?r=password">Changer mon mot de passe</a>
+        <?php if ($me['role'] === 'citoyen'): ?>
+            <a class="btn btn-light" href="index.php?r=space">Mon espace</a>
+        <?php endif; ?>
     </form>
 </section>

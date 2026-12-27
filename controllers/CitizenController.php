@@ -32,6 +32,33 @@ class CitizenController
         ]);
         redirect('admin/citizens' . ($back ? '&' . http_build_query($back) : ''));
     }
+
+    public function space(): void
+    {
+        requireLogin();
+        $me = Citizen::find(currentUser()['id']);
+        if ($me === null) {
+            flash('Cet espace est réservé aux citoyens.', 'error');
+            redirect('profile');
+        }
+        $errors = [];
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            checkCsrf();
+            $districtId = (int) ($_POST['district_id'] ?? 0) ?: null;
+            if ($districtId !== null && !District::exists($districtId)) {
+                $errors['district'] = 'Quartier inconnu.';
+            } else {
+                Citizen::setDistrict($me['id'], $districtId);
+                flash('Quartier mis à jour.');
+                redirect('space');
+            }
+        }
+        $rank = Citizen::rank($me['id']);
+        $rankInDistrict = $me['district_id'] !== null ? Citizen::rank($me['id'], true) : null;
+        $districts = District::all();
+        view('front/space', compact('me', 'errors', 'rank', 'rankInDistrict', 'districts'));
+    }
+
     public function ranking(): void
     {
         $districtId = (int) ($_GET['district'] ?? 0);

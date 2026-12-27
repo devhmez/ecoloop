@@ -26,7 +26,10 @@ $isAdminPage = str_starts_with($_GET['r'] ?? '', 'admin');
                 <?= navLink('recompenses', 'Récompenses') ?>
             <?php endif; ?>
             <?= navLink('centres', 'Centres') ?>
-            <?= navLink('districts', 'Quartiers') ?>
+            <?= navLink('districts', 'Quartiers', 'district') ?>
+            <?php if ($role === 'citoyen'): ?>
+                <?= navLink('reviews', 'Avis', 'review') ?>
+            <?php endif; ?>
             <?= navLink('ranking', 'Classement') ?>
             <?php if ($role === 'admin'): ?>
                 <?= navLink('admin/dashboard', 'Administration') ?>
@@ -58,6 +61,7 @@ $isAdminPage = str_starts_with($_GET['r'] ?? '', 'admin');
         <?= navLink('admin/users', 'Comptes') ?>
         <?= navLink('admin/citizens', 'Citoyens') ?>
         <?= navLink('admin/districts', 'Quartiers', 'admin/district') ?>
+        <?= navLink('admin/reviews', 'Avis', 'admin/review') ?>
         <span>Tri et recyclage</span>
         <?= navLink('admin/scans', 'Scans', 'admin/scan') ?>
         <?= navLink('admin/materiaux', 'Matériaux', 'admin/materiau') ?>

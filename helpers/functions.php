@@ -110,6 +110,11 @@ function navLink(string $route, string $label, string $prefix = ''): string
     return '<a class="' . $class . '" href="index.php?r=' . $route . '">' . $label . '</a>';
 }
 
+function stars(int $note): string
+{
+    return str_repeat('★', $note) . str_repeat('☆', 5 - $note);
+}
+
 function formatPoints($number): string
 {
     return number_format((int) $number, 0, ',', ' ');

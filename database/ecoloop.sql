@@ -54,6 +54,27 @@ INSERT INTO users (id, name, email, password, role) VALUES
 (20, 'Hedi Mansour', 'chauffeur@ecoloop.tn', '$2y$12$RxQRvWU3ZffmsHkz1xl.8OSeyMz7wF.cnscEE1HdWbG95RftcUVXm', 'chauffeur'),
 (21, 'Nizar Jlassi', 'chauffeur2@ecoloop.tn', '$2y$12$RxQRvWU3ZffmsHkz1xl.8OSeyMz7wF.cnscEE1HdWbG95RftcUVXm', 'chauffeur');
 
+CREATE TABLE avis (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    district_id INT NOT NULL,
+    note TINYINT NOT NULL,
+    commentaire VARCHAR(500) NOT NULL,
+    status VARCHAR(10) NOT NULL DEFAULT 'visible',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (user_id, district_id),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (district_id) REFERENCES districts(id) ON DELETE CASCADE
+);
+
+INSERT INTO avis (user_id, district_id, note, commentaire, status, created_at) VALUES
+(4, 1, 5, 'La collecte passe toujours à l''heure, le quartier est propre.', 'visible', NOW() - INTERVAL 9 DAY),
+(6, 1, 4, 'Bon service, mais il manque une poubelle verte près du marché.', 'visible', NOW() - INTERVAL 5 DAY),
+(7, 5, 4, 'Les camions passent régulièrement et les agents sont polis.', 'visible', NOW() - INTERVAL 4 DAY),
+(5, 6, 5, 'Très propre au bord du lac, merci aux équipes.', 'visible', NOW() - INTERVAL 3 DAY),
+(8, 4, 2, 'Le camion n''est pas passé deux jeudis de suite.', 'visible', NOW() - INTERVAL 2 DAY),
+(9, 3, 3, 'Vélos à moitié prix, appelez-moi vite !', 'masque', NOW() - INTERVAL 1 DAY);
+
 CREATE TABLE materiau (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nom VARCHAR(40) NOT NULL UNIQUE,
@@ -136,7 +157,6 @@ INSERT INTO centre (nom, adresse, ville, latitude, longitude, horaires, telephon
 ('Ben Arous E-Waste Lab', 'Zone industrielle', 'Ben Arous', 36.753000, 10.219000, 'Lun-Sam 09:00-17:00', '+216 00 000 005', 0),
 ('Carthage Compost Garden', 'Route de la Goulette', 'Carthage', 36.853000, 10.323000, 'Mer-Sam 08:00-14:00', '+216 00 000 006', 1);
 
--- 1 Plastique, 2 Papier, 3 Verre, 4 Métal, 5 Organique, 6 Électronique, 7 Encombrants
 INSERT INTO centre_categorie (centre_id, categorie_id)
 SELECT c.id, m.categorie_id FROM centre c JOIN (
     SELECT 'EcoPoint Ariana Centre' AS nom, 1 AS categorie_id UNION ALL

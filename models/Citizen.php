@@ -35,6 +35,37 @@ class Citizen
         return $st->fetchAll();
     }
 
+    public static function find(int $userId): ?array
+    {
+        $st = db()->prepare("SELECT u.id, u.name, u.email, u.created_at, u.district_id, u.points, u.status, d.name AS district,
+                                    (SELECT COUNT(*) FROM signalement s WHERE s.user_id = u.id) AS reports
+                             FROM users u
+                             LEFT JOIN districts d ON d.id = u.district_id
+                             WHERE u.id = ? AND u.role = 'citoyen'");
+        $st->execute([$userId]);
+        return $st->fetch() ?: null;
+    }
+
+    public static function rank(int $userId, bool $inDistrict = false): int
+    {
+        $sql = "SELECT COUNT(*) + 1 FROM users u
+                WHERE u.role = 'citoyen' AND u.status = 'actif' AND u.points > (SELECT points FROM users WHERE id = ?)";
+        $args = [$userId];
+        if ($inDistrict) {
+            $sql .= ' AND u.district_id = (SELECT district_id FROM users WHERE id = ?)';
+            $args[] = $userId;
+        }
+        $st = db()->prepare($sql);
+        $st->execute($args);
+        return (int) $st->fetchColumn();
+    }
+
+    public static function setDistrict(int $userId, ?int $districtId): void
+    {
+        $st = db()->prepare('UPDATE users SET district_id = ? WHERE id = ?');
+        $st->execute([$districtId, $userId]);
+    }
+
     public static function toggleStatus(int $id): ?array
     {
         $st = db()->prepare("UPDATE users SET status = IF(status = 'actif', 'suspendu', 'actif')

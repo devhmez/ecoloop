@@ -6,6 +6,7 @@ require_once __DIR__ . '/controllers/UserController.php';
 require_once __DIR__ . '/controllers/DashboardController.php';
 require_once __DIR__ . '/controllers/CitizenController.php';
 require_once __DIR__ . '/controllers/DistrictController.php';
+require_once __DIR__ . '/controllers/ReviewController.php';
 require_once __DIR__ . '/controllers/ScanController.php';
 require_once __DIR__ . '/controllers/MateriauController.php';
 require_once __DIR__ . '/controllers/CentreController.php';
@@ -23,6 +24,7 @@ $users = new UserController();
 $dashboard = new DashboardController();
 $citizens = new CitizenController();
 $districts = new DistrictController();
+$reviews = new ReviewController();
 $scans = new ScanController();
 $materiaux = new MateriauController();
 $centres = new CentreController();
@@ -55,6 +57,14 @@ $routes = [
     'admin/districts'       => [$districts, 'index'],
     'admin/district-form'   => [$districts, 'form'],
     'admin/district-delete' => [$districts, 'delete'],
+    'space'                 => [$citizens, 'space'],
+    'district'              => [$districts, 'show'],
+    'reviews'               => [$reviews, 'mine'],
+    'review-form'           => [$reviews, 'form'],
+    'review-delete'         => [$reviews, 'delete'],
+    'admin/reviews'         => [$reviews, 'index'],
+    'admin/review-toggle'   => [$reviews, 'toggle'],
+    'admin/review-delete'   => [$reviews, 'adminDelete'],
 
     'scanner'               => [$scans, 'scanner'],
     'scanner/historique'    => [$scans, 'history'],

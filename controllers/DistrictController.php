@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/../models/District.php';
+require_once __DIR__ . '/../models/Citizen.php';
+require_once __DIR__ . '/../models/Review.php';
 
 class DistrictController
 {
@@ -7,6 +9,20 @@ class DistrictController
     {
         $districts = District::withStats();
         view('front/districts', compact('districts'));
+    }
+
+    public function show(): void
+    {
+        $id = (int) ($_GET['id'] ?? 0);
+        $rows = District::withStats($id);
+        if ($id <= 0 || empty($rows)) {
+            flash('Quartier introuvable.', 'error');
+            redirect('districts');
+        }
+        $district = $rows[0];
+        $top = Citizen::top(10, $id);
+        $reviews = Review::all($id, 'visible');
+        view('front/district', compact('district', 'top', 'reviews'));
     }
 
     public function index(): void
