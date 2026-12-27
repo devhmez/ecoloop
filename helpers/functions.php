@@ -67,6 +67,12 @@ function requireLogin(): void
         flash("Connecte-toi d'abord.");
         redirect('login');
     }
+    $user = User::find(currentUser()['id']);
+    if ($user === null || $user['status'] === 'suspendu') {
+        unset($_SESSION['user']);
+        flash("Ton compte n'est plus actif.", 'error');
+        redirect('login');
+    }
 }
 
 function requireAdmin(): void
