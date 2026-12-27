@@ -51,9 +51,11 @@ class Category
 
     public static function delete(int $id): bool
     {
-        $st = db()->prepare('SELECT COUNT(*) FROM signalement WHERE categorie_id = ?');
-        $st->execute([$id]);
-        if ((int)$st->fetchColumn() > 0) return false;
+        foreach (['signalement', 'centre_categorie'] as $table) {
+            $st = db()->prepare("SELECT COUNT(*) FROM $table WHERE categorie_id = ?");
+            $st->execute([$id]);
+            if ((int)$st->fetchColumn() > 0) return false;
+        }
         db()->prepare('DELETE FROM categorie_dechet WHERE id = ?')->execute([$id]);
         return true;
     }

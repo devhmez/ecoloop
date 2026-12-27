@@ -47,7 +47,7 @@ class CategoryController
         if (Category::delete((int)($_POST['id'] ?? 0))) {
             flash('Catégorie supprimée.');
         } else {
-            flash('Impossible : des signalements utilisent cette catégorie.', 'error');
+            flash('Impossible : des signalements ou des centres utilisent cette catégorie.', 'error');
         }
         redirect('admin/categories');
     }

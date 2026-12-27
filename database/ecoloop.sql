@@ -90,6 +90,23 @@ INSERT INTO scan (user_id, materiau_id, objet, confiance, points, created_at) VA
 (3, 2, 'wine bottle', 85, 4, NOW() - INTERVAL 1 DAY),
 (2, 3, 'can opener', 64, 6, NOW() - INTERVAL 5 HOUR);
 
+CREATE TABLE categorie_dechet (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nom VARCHAR(40) NOT NULL UNIQUE,
+    couleur CHAR(7) NOT NULL,
+    icone VARCHAR(20) NOT NULL DEFAULT 'recycle',
+    description VARCHAR(200) NOT NULL DEFAULT ''
+);
+
+INSERT INTO categorie_dechet (id, nom, couleur, icone, description) VALUES
+(1, 'Plastique', '#3B82F6', 'bottle', 'Bouteilles, sacs et emballages en plastique.'),
+(2, 'Papier', '#E59A12', 'file', 'Journaux, cartons et emballages en papier.'),
+(3, 'Verre', '#12A89A', 'glass', 'Bouteilles, bocaux et verre cassé.'),
+(4, 'Métal', '#8393A7', 'can', 'Canettes, boîtes de conserve et ferraille.'),
+(5, 'Organique', '#6DB33F', 'leaf', 'Restes alimentaires et déchets verts.'),
+(6, 'Électronique', '#8B5CF6', 'laptop', 'Appareils, câbles, piles et batteries.'),
+(7, 'Encombrants', '#D2553A', 'recycle', 'Meubles, matelas et gros objets.');
+
 CREATE TABLE centre (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nom VARCHAR(100) NOT NULL UNIQUE,
@@ -105,9 +122,10 @@ CREATE TABLE centre (
 
 CREATE TABLE centre_categorie (
     centre_id INT NOT NULL,
-    categorie VARCHAR(20) NOT NULL,
-    PRIMARY KEY (centre_id, categorie),
-    FOREIGN KEY (centre_id) REFERENCES centre(id) ON DELETE CASCADE
+    categorie_id INT NOT NULL,
+    PRIMARY KEY (centre_id, categorie_id),
+    FOREIGN KEY (centre_id) REFERENCES centre(id) ON DELETE CASCADE,
+    FOREIGN KEY (categorie_id) REFERENCES categorie_dechet(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
 INSERT INTO centre (nom, adresse, ville, latitude, longitude, horaires, telephone, actif) VALUES
@@ -118,34 +136,27 @@ INSERT INTO centre (nom, adresse, ville, latitude, longitude, horaires, telephon
 ('Ben Arous E-Waste Lab', 'Zone industrielle', 'Ben Arous', 36.753000, 10.219000, 'Lun-Sam 09:00-17:00', '+216 00 000 005', 0),
 ('Carthage Compost Garden', 'Route de la Goulette', 'Carthage', 36.853000, 10.323000, 'Mer-Sam 08:00-14:00', '+216 00 000 006', 1);
 
-INSERT INTO centre_categorie (centre_id, categorie)
-SELECT c.id, m.categorie FROM centre c JOIN (
-    SELECT 'EcoPoint Ariana Centre' AS nom, 'plastique' AS categorie UNION ALL
-    SELECT 'EcoPoint Ariana Centre', 'papier' UNION ALL
-    SELECT 'EcoPoint Ariana Centre', 'verre' UNION ALL
-    SELECT 'EcoPoint Ariana Centre', 'metal' UNION ALL
-    SELECT 'Lac Green Hub', 'plastique' UNION ALL
-    SELECT 'Lac Green Hub', 'verre' UNION ALL
-    SELECT 'Lac Green Hub', 'metal' UNION ALL
-    SELECT 'Lac Green Hub', 'electronique' UNION ALL
-    SELECT 'Menzah Recycle Station', 'papier' UNION ALL
-    SELECT 'Menzah Recycle Station', 'plastique' UNION ALL
-    SELECT 'Menzah Recycle Station', 'metal' UNION ALL
-    SELECT 'Marsa Glass & Paper Depot', 'verre' UNION ALL
-    SELECT 'Marsa Glass & Paper Depot', 'papier' UNION ALL
-    SELECT 'Ben Arous E-Waste Lab', 'electronique' UNION ALL
-    SELECT 'Ben Arous E-Waste Lab', 'metal' UNION ALL
-    SELECT 'Ben Arous E-Waste Lab', 'encombrants' UNION ALL
-    SELECT 'Carthage Compost Garden', 'organique'
+-- 1 Plastique, 2 Papier, 3 Verre, 4 Métal, 5 Organique, 6 Électronique, 7 Encombrants
+INSERT INTO centre_categorie (centre_id, categorie_id)
+SELECT c.id, m.categorie_id FROM centre c JOIN (
+    SELECT 'EcoPoint Ariana Centre' AS nom, 1 AS categorie_id UNION ALL
+    SELECT 'EcoPoint Ariana Centre', 2 UNION ALL
+    SELECT 'EcoPoint Ariana Centre', 3 UNION ALL
+    SELECT 'EcoPoint Ariana Centre', 4 UNION ALL
+    SELECT 'Lac Green Hub', 1 UNION ALL
+    SELECT 'Lac Green Hub', 3 UNION ALL
+    SELECT 'Lac Green Hub', 4 UNION ALL
+    SELECT 'Lac Green Hub', 6 UNION ALL
+    SELECT 'Menzah Recycle Station', 2 UNION ALL
+    SELECT 'Menzah Recycle Station', 1 UNION ALL
+    SELECT 'Menzah Recycle Station', 4 UNION ALL
+    SELECT 'Marsa Glass & Paper Depot', 3 UNION ALL
+    SELECT 'Marsa Glass & Paper Depot', 2 UNION ALL
+    SELECT 'Ben Arous E-Waste Lab', 6 UNION ALL
+    SELECT 'Ben Arous E-Waste Lab', 4 UNION ALL
+    SELECT 'Ben Arous E-Waste Lab', 7 UNION ALL
+    SELECT 'Carthage Compost Garden', 5
 ) m ON m.nom = c.nom;
-
-CREATE TABLE categorie_dechet (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    nom VARCHAR(40) NOT NULL UNIQUE,
-    couleur CHAR(7) NOT NULL,
-    icone VARCHAR(20) NOT NULL DEFAULT 'recycle',
-    description VARCHAR(200) NOT NULL DEFAULT ''
-);
 
 CREATE TABLE signalement (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -163,14 +174,6 @@ CREATE TABLE signalement (
     FOREIGN KEY (driver_id) REFERENCES users(id) ON DELETE SET NULL,
     FOREIGN KEY (categorie_id) REFERENCES categorie_dechet(id)
 ) AUTO_INCREMENT = 2001;
-
-INSERT INTO categorie_dechet (id, nom, couleur, icone, description) VALUES
-(1, 'Plastique', '#3B82F6', 'bottle', 'Bouteilles, sacs et emballages en plastique.'),
-(2, 'Papier', '#E59A12', 'file', 'Journaux, cartons et emballages en papier.'),
-(3, 'Verre', '#12A89A', 'glass', 'Bouteilles, bocaux et verre cassé.'),
-(4, 'Métal', '#8393A7', 'can', 'Canettes, boîtes de conserve et ferraille.'),
-(5, 'Organique', '#6DB33F', 'leaf', 'Restes alimentaires et déchets verts.'),
-(6, 'Électronique', '#8B5CF6', 'laptop', 'Appareils, câbles, piles et batteries.');
 
 INSERT INTO signalement (user_id, driver_id, categorie_id, location, latitude, longitude, description, preference, status, created_at) VALUES
 (4, 20, 1, 'Avenue Habib Bourguiba, Ariana', 36.862500, 10.195600, 'Conteneur plein depuis trois jours, les sacs débordent sur le trottoir.', 'Collecte sous 48 h', 'Resolved', NOW() - INTERVAL 12 DAY),
