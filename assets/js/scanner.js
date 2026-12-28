@@ -16,7 +16,7 @@ function addHidden(name, value) {
 }
 
 tf.setBackend('cpu')
-    .then(() => mobilenet.load({ version: 2, alpha: 1.0 }))
+    .then(() => mobilenet.load({ version: 2, alpha: 1.0, modelUrl: 'assets/ia/model.json', inputRange: [0, 1] }))
     .then((loaded) => {
         model = loaded;
         statusText.textContent = "L'IA est prête. Prends une photo de ton déchet.";
@@ -25,7 +25,7 @@ tf.setBackend('cpu')
         }
     })
     .catch(() => {
-        statusText.textContent = "Impossible de charger l'IA : vérifie ta connexion Internet.";
+        statusText.textContent = "Impossible de charger l'IA : recharge la page.";
     });
 
 fileInput.addEventListener('change', () => {

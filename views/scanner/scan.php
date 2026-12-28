@@ -65,6 +65,6 @@
     </section>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js"></script>
+<script src="assets/ia/tf.min.js"></script>
+<script src="assets/ia/mobilenet.min.js"></script>
 <script src="assets/js/scanner.js?v=<?= filemtime(__DIR__ . '/../../assets/js/scanner.js') ?>"></script>
