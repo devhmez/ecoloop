@@ -20,21 +20,21 @@ Chaque module a une partie citoyen et une partie administrateur.
 | Collectes et véhicules | Firas Sliti | Demande de collecte, affectation d'un véhicule, suivi |
 | Récompenses et échanges | Ahmed Yassine Mhamdi | Catalogue, échange de points, stock, badges |
 
-Points gagnés : selon la matière pour un scan, 25 pour un signalement traité, 60 pour une collecte terminée.
+Points gagnés : de 2 à 8 par scan selon la matière, 25 pour un signalement résolu, 60 pour une collecte terminée.
 
 ## Installation
 
-Il faut PHP 8.1 ou plus et MySQL (XAMPP ou MAMP).
+Il faut PHP 8.2 ou plus et MySQL (XAMPP ou MAMP).
 
 1. Télécharger le projet dans le dossier `htdocs` :
 
    ```bash
-   git clone -b integration https://github.com/devhmez/ecoloop.git
+   git clone https://github.com/devhmez/ecoloop.git
    ```
 
 2. Démarrer Apache et MySQL.
 3. Dans phpMyAdmin, importer `database/ecoloop.sql`. Attention : ce script supprime puis recrée la base `ecoloop`.
-4. Vérifier le mot de passe MySQL dans `config/database.php` : vide avec XAMPP, `root` avec MAMP.
+4. Avec XAMPP, rien à changer. Avec MAMP, mettre `root` dans `DB_PASS` (fichier `config/database.php`).
 5. Ouvrir `http://localhost/ecoloop/` (XAMPP) ou `http://localhost:8888/ecoloop/` (MAMP).
 
 Le scanner fonctionne sans Internet. Les cartes ont besoin d'une connexion.
