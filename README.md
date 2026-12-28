@@ -6,6 +6,16 @@ Projet Technologies Web, classe 2A12, ESPRIT 2026/2027, équipe **Vertex**.
 
 PHP 8 et MySQL, architecture MVC sans framework, PDO.
 
+## Aperçu
+
+Scanner, côté citoyen :
+
+![Scanner EcoLoop](docs/scanner.png)
+
+Gestion des utilisateurs, côté administrateur :
+
+![Administration EcoLoop](docs/admin.png)
+
 ## Modules
 
 Chaque module a une partie citoyen et une partie administrateur.
@@ -58,6 +68,7 @@ views/         pages HTML
 helpers/       fonctions communes
 assets/        CSS, JavaScript et modèle de reconnaissance d'images
 database/      script SQL avec les données de démonstration
+docs/          captures d'écran
 ```
 
 ## Sécurité
